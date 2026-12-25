@@ -34,6 +34,7 @@ def main(argv=None) -> int:
 
     all_cers: List[float] = []
     by_source: Dict[str, List[float]] = defaultdict(list)
+    by_lang: Dict[str, List[float]] = defaultdict(list)
     total_dur = 0.0
     total_elapsed = 0.0
     samples: List[Dict] = []
@@ -53,12 +54,18 @@ def main(argv=None) -> int:
                 continue
             all_cers.append(c)
             by_source[item.get("source", "unknown")].append(c)
+            by_lang[item.get("lang", "km")].append(c)
             if len(samples) < args.show_samples:
-                samples.append({"ref": item["text"], "hyp": res.text, "cer": round(c, 2)})
+                samples.append({"ref": item["text"], "hyp": res.text, "lang": item.get("lang", "km"), "cer": round(c, 2)})
 
     mean_cer = float(np.mean(all_cers)) if all_cers else float("nan")
     rtf = total_elapsed / total_dur if total_dur > 0 else float("nan")
     print(f"Evaluated {len(all_cers)} clips ({total_dur / 60:.1f} min) · CER={mean_cer:.2f}% · RTF={rtf:.3f}x")
+    if len(by_lang) > 1 or "km" not in by_lang:
+        print("By language:")
+        for lg, vals in sorted(by_lang.items()):
+            print(f"  - {lg}: {len(vals)} clips · CER={float(np.mean(vals)):.2f}%")
+    print("By source:")
     for src, vals in sorted(by_source.items()):
         print(f"  - {src}: {len(vals)} clips · CER={float(np.mean(vals)):.2f}%")
     if samples:
@@ -77,6 +84,7 @@ def main(argv=None) -> int:
             "duration_s": round(total_dur, 2),
             "rtf": round(rtf, 4),
             "cer": round(mean_cer, 3),
+            "by_lang": {k: round(float(np.mean(v)), 3) for k, v in sorted(by_lang.items())},
             "by_source": {k: round(float(np.mean(v)), 3) for k, v in sorted(by_source.items())},
             "samples": samples,
         }

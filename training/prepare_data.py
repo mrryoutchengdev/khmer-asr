@@ -1,13 +1,14 @@
-"""Prepare unified Khmer ASR JSONL manifests for Khmer ASR training.
+"""Prepare unified Khmer-primary (+ optional English) ASR JSONL manifests for Khmer ASR training.
 
 Supported sources:
-  1. openslr42  -- OpenSLR-42 Khmer speech corpus (downloads automatically or reads --local-dir)
-  2. fleurs     -- Google FLEURS Khmer (km_kh) via Hugging Face `datasets`
-  3. custom     -- Any CSV/TSV file with (audio_path, text) columns + optional --audio-root
-  4. manifest   -- Existing JSONL manifests (e.g., YouTube/subtitle-segmented clips)
+  1. openslr42  -- OpenSLR-42 Khmer speech corpus (downloads automatically or reads --openslr42-dir)
+  2. fleurs     -- Google FLEURS Khmer (km_kh) via Hugging Face Hub
+  3. fleurs-en  -- Google FLEURS English (en_us) via Hugging Face Hub (secondary language, balanced with --en-ratio)
+  4. custom     -- Any CSV/TSV file with (audio_path, text) columns + optional --audio-root
+  5. manifest   -- Existing JSONL manifests (e.g., YouTube/subtitle-segmented clips)
 
 Output format (one JSON object per line):
-  {"audio_path": "/abs/or/rel/path.wav", "text": "...", "duration": 3.42, "source": "openslr42", "split": "train"}
+  {"audio_path": "/abs/or/rel/path.wav", "text": "...", "duration": 3.42, "source": "openslr42", "lang": "km", "split": "train"}
 """
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ import json
 import random
 import tarfile
 import urllib.request
+from collections import defaultdict
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
 
@@ -25,6 +27,19 @@ import soundfile as sf
 from khmer_asr.text import normalize_text
 
 OPENSLR42_URL = "https://www.openslr.org/resources/42/km_kh_male.zip"
+
+
+def detect_lang(text: str) -> str:
+    """Classify normalized transcript script as 'km' (Khmer), 'en' (Latin), or 'mixed'."""
+    has_km = any("\u1780" <= ch <= "\u17ff" or "\u19e0" <= ch <= "\u19ff" for ch in text)
+    has_latin = any("a" <= ch <= "z" or "A" <= ch <= "Z" for ch in text)
+    if has_km and has_latin:
+        return "mixed"
+    if has_km:
+        return "km"
+    if has_latin:
+        return "en"
+    return "km"
 
 
 def audio_duration(path: Path) -> Optional[float]:
@@ -42,6 +57,7 @@ def _keep_record(
     min_dur: float,
     max_dur: float,
     split: Optional[str] = None,
+    lang: Optional[str] = None,
 ) -> Optional[Dict]:
     if not audio_path.is_file():
         return None
@@ -56,6 +72,7 @@ def _keep_record(
         "text": text,
         "duration": round(dur, 4),
         "source": source,
+        "lang": lang or detect_lang(text),
     }
     if split:
         rec["split"] = split
@@ -198,13 +215,16 @@ def prepare_fleurs(
     min_dur: float,
     max_dur: float,
     splits: Tuple[str, ...] = ("train", "validation", "test"),
+    lang: str = "km_kh",
+    source_name: str = "fleurs",
+    lang_tag: str = "km",
 ) -> List[Dict]:
-    """Download Google FLEURS Khmer (`km_kh`) directly from Hugging Face Hub tarballs + TSVs.
+    """Download Google FLEURS (`km_kh` or `en_us`) directly from Hugging Face Hub tarballs + TSVs.
 
     Avoids deprecated `trust_remote_code=True` in newer `datasets` releases.
     """
-    base = "https://huggingface.co/datasets/google/fleurs/resolve/main/data/km_kh"
-    wav_root = out_dir / "downloads" / "fleurs_km_kh"
+    base = f"https://huggingface.co/datasets/google/fleurs/resolve/main/data/{lang}"
+    wav_root = out_dir / "downloads" / f"fleurs_{lang}"
     records: List[Dict] = []
     for split in splits:
         hf_split = "dev" if split == "validation" else split
@@ -213,13 +233,13 @@ def prepare_fleurs(
         tsv_path = wav_root / f"{hf_split}.tsv"
         tar_path = wav_root / f"{hf_split}.tar.gz"
         if not tsv_path.is_file():
-            print(f"[fleurs] Downloading {hf_split}.tsv ...")
+            print(f"[{source_name}] Downloading {lang}/{hf_split}.tsv ...")
             urllib.request.urlretrieve(f"{base}/{hf_split}.tsv", tsv_path)
         if not tar_path.is_file():
-            print(f"[fleurs] Downloading {hf_split}.tar.gz ...")
+            print(f"[{source_name}] Downloading {lang}/{hf_split}.tar.gz ...")
             urllib.request.urlretrieve(f"{base}/audio/{hf_split}.tar.gz", tar_path)
         if not any(split_dir.rglob("*.wav")):
-            print(f"[fleurs] Extracting {tar_path.name} ...")
+            print(f"[{source_name}] Extracting {tar_path.name} ...")
             with tarfile.open(tar_path, "r:gz") as tf:
                 tf.extractall(split_dir)
 
@@ -234,10 +254,53 @@ def prepare_fleurs(
                 wav_path = wav_map.get(wav_name)
                 if wav_path is None:
                     continue
-                rec = _keep_record(wav_path, text, "fleurs", min_dur, max_dur, split=hf_split)
+                rec = _keep_record(wav_path, text, source_name, min_dur, max_dur, split=hf_split, lang=lang_tag)
                 if rec:
                     records.append(rec)
     return records
+
+
+def balance_english_records(
+    km_records: List[Dict],
+    en_records: List[Dict],
+    en_ratio: float,
+    seed: int = 42,
+) -> List[Dict]:
+    """Subsample English clips so Khmer remains the primary language by total duration.
+
+    `en_ratio` is the max English duration as a fraction of Khmer duration
+    (e.g. 0.25 means up to ~20% English / ~80% Khmer overall).
+    If there are no Khmer records yet, all English records are kept.
+    """
+    if not en_records or not km_records:
+        return list(en_records)
+    if en_ratio <= 0:
+        return []
+
+    km_total_s = sum(r["duration"] for r in km_records)
+    en_total_s = sum(r["duration"] for r in en_records)
+    target_total_s = km_total_s * en_ratio
+    if en_total_s <= target_total_s:
+        return list(en_records)
+
+    by_split: Dict[str, List[Dict]] = defaultdict(list)
+    for r in en_records:
+        by_split[r.get("split") or "unassigned"].append(r)
+
+    rng = random.Random(seed)
+    kept: List[Dict] = []
+    for sp in sorted(by_split):
+        group = list(by_split[sp])
+        rng.shuffle(group)
+        group_s = sum(r["duration"] for r in group)
+        sp_target_s = target_total_s * (group_s / en_total_s) if en_total_s > 0 else 0.0
+        acc = 0.0
+        for r in group:
+            if acc >= sp_target_s and acc > 0:
+                break
+            kept.append(r)
+            acc += r["duration"]
+    return kept
 
 
 def split_records(
@@ -288,11 +351,14 @@ def write_jsonl(path: Path, records: List[Dict]) -> None:
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description="Prepare unified Khmer ASR JSONL manifests for Khmer ASR")
+    p = argparse.ArgumentParser(description="Prepare unified Khmer-primary (+ optional English) ASR JSONL manifests")
     p.add_argument("--out-dir", type=Path, default=Path("data/manifests"), help="output directory for JSONL manifests")
     p.add_argument("--openslr42", action="store_true", help="include OpenSLR-42 Khmer corpus")
     p.add_argument("--openslr42-dir", type=Path, default=None, help="use an already extracted OpenSLR-42 directory")
     p.add_argument("--fleurs", action="store_true", help="include Google FLEURS Khmer (km_kh)")
+    p.add_argument("--fleurs-en", action="store_true", help="include Google FLEURS English (en_us) as secondary language")
+    p.add_argument("--en-ratio", type=float, default=0.25,
+                   help="max English duration relative to Khmer duration when --fleurs-en is used (default: 0.25 => ~80%% km / ~20%% en)")
     p.add_argument("--custom", type=Path, action="append", default=[], help="CSV/TSV file with audio_path,text columns")
     p.add_argument("--audio-root", type=Path, default=None, help="base directory for relative paths in --custom")
     p.add_argument("--manifest", type=Path, action="append", default=[], help="existing JSONL manifest(s) (e.g. YouTube clips)")
@@ -310,8 +376,8 @@ def main(argv=None) -> int:
         all_records.extend(recs)
 
     if args.fleurs:
-        recs = prepare_fleurs(args.out_dir, args.min_duration, args.max_duration)
-        print(f"[fleurs] kept {len(recs)} clips ({sum(r['duration'] for r in recs) / 3600:.2f} h)")
+        recs = prepare_fleurs(args.out_dir, args.min_duration, args.max_duration, lang="km_kh", source_name="fleurs", lang_tag="km")
+        print(f"[fleurs:km] kept {len(recs)} clips ({sum(r['duration'] for r in recs) / 3600:.2f} h)")
         all_records.extend(recs)
 
     for cpath in args.custom:
@@ -324,8 +390,14 @@ def main(argv=None) -> int:
         print(f"[manifest] kept {len(recs)} clips ({sum(r['duration'] for r in recs) / 3600:.2f} h)")
         all_records.extend(recs)
 
+    if args.fleurs_en:
+        en_raw = prepare_fleurs(args.out_dir, args.min_duration, args.max_duration, lang="en_us", source_name="fleurs_en", lang_tag="en")
+        en_kept = balance_english_records(all_records, en_raw, args.en_ratio, args.seed)
+        print(f"[fleurs:en] kept {len(en_kept)}/{len(en_raw)} clips ({sum(r['duration'] for r in en_kept) / 3600:.2f} h, en_ratio={args.en_ratio})")
+        all_records.extend(en_kept)
+
     if not all_records:
-        print("No records collected. Pass --openslr42, --fleurs, --custom, or --manifest.")
+        print("No records collected. Pass --openslr42, --fleurs, --fleurs-en, --custom, or --manifest.")
         return 1
 
     train, dev, test = split_records(all_records, args.dev_ratio, args.test_ratio, args.seed)
@@ -338,6 +410,14 @@ def main(argv=None) -> int:
     print(f"  train: {len(train)} clips ({sum(r['duration'] for r in train) / 3600:.2f} h)")
     print(f"  dev:   {len(dev)} clips ({sum(r['duration'] for r in dev) / 3600:.2f} h)")
     print(f"  test:  {len(test)} clips ({sum(r['duration'] for r in test) / 3600:.2f} h)")
+    by_lang: Dict[str, List[Dict]] = defaultdict(list)
+    for r in all_records:
+        by_lang[r.get("lang", "km")].append(r)
+    print("By language:")
+    for lg in sorted(by_lang):
+        hrs = sum(r["duration"] for r in by_lang[lg]) / 3600
+        pct = 100.0 * hrs / total_h if total_h > 0 else 0.0
+        print(f"  {lg:5s}: {len(by_lang[lg])} clips ({hrs:.2f} h, {pct:.1f}%)")
     return 0
 
 

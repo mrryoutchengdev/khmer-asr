@@ -9,7 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-from typing import List
+from typing import List, Tuple
 
 
 def read_texts(manifest_path: Path) -> List[str]:
@@ -26,10 +26,16 @@ def read_texts(manifest_path: Path) -> List[str]:
     return texts
 
 
+def _script_stats(tokens: List[str]) -> Tuple[int, int]:
+    km = sum(1 for t in tokens if any("\u1780" <= ch <= "\u17ff" or "\u19e0" <= ch <= "\u19ff" for ch in t))
+    latin = sum(1 for t in tokens if any("a" <= ch <= "z" or "A" <= ch <= "Z" for ch in t))
+    return km, latin
+
+
 def train_bpe(
     manifest_path: Path,
     out_dir: Path,
-    vocab_size: int = 500,
+    vocab_size: int = 600,
     model_type: str = "bpe",
     character_coverage: float = 0.9995,
 ) -> Path:
@@ -50,7 +56,8 @@ def train_bpe(
         chars = sorted({ch for t in texts for ch in t if ch != " "})
         vocab = ["<blk>", "<sos/eos>", "<unk>", "▁"] + chars
         tokens_path.write_text("".join(f"{tok} {i}\n" for i, tok in enumerate(vocab)), encoding="utf-8")
-        print(f"[tokenizer] Wrote {len(vocab)} tokens to {tokens_path}")
+        km, latin = _script_stats(vocab)
+        print(f"[tokenizer] Wrote {len(vocab)} tokens (km={km}, latin={latin}) -> {tokens_path}")
         return tokens_path
 
     # Cap vocab_size automatically for tiny smoke-test corpora
@@ -74,17 +81,19 @@ def train_bpe(
         hard_vocab_limit=False,
     )
     sp = spm.SentencePieceProcessor(model_file=f"{prefix}.model")
-    lines = [f"{sp.id_to_piece(i)} {i}" for i in range(sp.get_piece_size())]
+    pieces = [sp.id_to_piece(i) for i in range(sp.get_piece_size())]
+    lines = [f"{p} {i}" for i, p in enumerate(pieces)]
     tokens_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"[tokenizer] Trained {model_type} tokenizer: {sp.get_piece_size()} tokens -> {tokens_path}")
+    km, latin = _script_stats(pieces)
+    print(f"[tokenizer] Trained {model_type} tokenizer: {len(pieces)} tokens (km={km}, latin={latin}) -> {tokens_path}")
     return tokens_path
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description="Train Khmer tokenizer and export tokens.txt for Khmer ASR")
+    p = argparse.ArgumentParser(description="Train Khmer-primary (+ optional English) tokenizer and export tokens.txt")
     p.add_argument("--manifest", type=Path, required=True, help="train.jsonl manifest")
     p.add_argument("--out-dir", type=Path, default=Path("data/lang_bpe"), help="output directory")
-    p.add_argument("--vocab-size", type=int, default=500, help="target BPE vocabulary size (default: 500)")
+    p.add_argument("--vocab-size", type=int, default=600, help="target BPE vocabulary size (default: 600)")
     p.add_argument("--model-type", choices=["bpe", "unigram"], default="bpe")
     p.add_argument("--character-coverage", type=float, default=0.9995)
     args = p.parse_args(argv)
