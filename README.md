@@ -166,6 +166,19 @@ KHMER_ASR_MODEL=path/to/model KHMER_ASR_WAV=clip.wav pytest
 
 មើល [`training/README.md`](training/README.md) សម្រាប់ដំណាក់កាលបណ្តុះបណ្តាល Zipformer transducer, បំប្លែង ONNX, វាយតម្លៃ និង upload ទៅ Hugging Face ឬបើក [`training/KhmerASR_Train_Colab.ipynb`](training/KhmerASR_Train_Colab.ipynb) លើ Google Colab / Kaggle GPU។
 
+## Publish ឡើង PyPI
+
+Repository នេះមាន GitHub Actions workflows ក្នុង `.github/workflows/ci.yml` និង `.github/workflows/publish.yml` សម្រាប់ធ្វើតេស្ត build និង publish ទៅ PyPI តាមរយៈ **Trusted Publishing (OIDC)** ដោយមិនបាច់ប្រើ API token៖
+
+1. ចូល **pypi.org** → **Account settings** → **Publishing** → **Add a new pending publisher**
+   - **PyPI Project Name:** `khmer-asr`
+   - **Owner:** `mrryoutchengdev`
+   - **Repository name:** `khmer-asr`
+   - **Workflow name:** `publish.yml`
+   - **Environment name:** `pypi`
+2. *(ជម្រើសសម្រាប់តេស្តជាមុន)* ធ្វើដូចគ្នាលើ **test.pypi.org** ដោយដាក់ **Environment name:** `testpypi` រួចដំណើរការ workflow **Publish to PyPI** ដោយដៃ (`Run workflow` → `target: testpypi`)។
+3. បង្កើត **GitHub Release** ថ្មីជាមួយ tag ត្រូវគ្នានឹងកំណែក្នុង `pyproject.toml` និង `src/khmer_asr/__init__.py` (ឧ. `v0.1.0`) — GitHub Actions នឹងរត់ `pytest`, `python -m build`, `twine check --strict`, ហើយ publish ទៅ PyPI ដោយស្វ័យប្រវត្តិ។
+
 ## ប្រភព & អាជ្ញាប័ណ្ណ
 
 - អាជ្ញាប័ណ្ណ: **Apache License 2.0** — មើល [LICENSE](LICENSE) និង [NOTICE](NOTICE)។
