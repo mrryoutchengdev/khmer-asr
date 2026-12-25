@@ -27,8 +27,9 @@ def read_texts(manifest_path: Path) -> List[str]:
 
 
 def _script_stats(tokens: List[str]) -> Tuple[int, int]:
-    km = sum(1 for t in tokens if any("\u1780" <= ch <= "\u17ff" or "\u19e0" <= ch <= "\u19ff" for ch in t))
-    latin = sum(1 for t in tokens if any("a" <= ch <= "z" or "A" <= ch <= "Z" for ch in t))
+    real = [t for t in tokens if not (len(t) >= 3 and t.startswith("<") and t.endswith(">"))]
+    km = sum(1 for t in real if any("\u1780" <= ch <= "\u17ff" or "\u19e0" <= ch <= "\u19ff" for ch in t))
+    latin = sum(1 for t in real if any("a" <= ch <= "z" or "A" <= ch <= "Z" for ch in t))
     return km, latin
 
 
