@@ -58,3 +58,45 @@ def test_tokenizer_script_stats(tmp_path):
     pieces = [line.rsplit(" ", 1)[0] for line in lines]
     km_c, latin_c = tt._script_stats(pieces)
     assert km_c > 0 and latin_c > 0
+
+
+def test_download_verified_cleans_corrupt_and_falls_back(tmp_path, monkeypatch):
+    import io
+    import zipfile
+
+    pd = _load("khmer_asr_prepare_data", "training/prepare_data.py")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("line_index.tsv", "id\ttext\n")
+    good_zip = buf.getvalue()
+
+    dst = tmp_path / "km_kh_male.zip"
+    dst.write_bytes(b"<html>not a zip</html>")  # simulate corrupted cache
+
+    class FakeResp(io.BytesIO):
+        def __init__(self, data: bytes):
+            super().__init__(data)
+            self.headers = {"Content-Length": str(len(data))}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    seen = []
+
+    def fake_urlopen(req, timeout=60):
+        url = req.full_url if hasattr(req, "full_url") else str(req)
+        seen.append(url)
+        if "bad" in url:
+            return FakeResp(b"<html>blocked</html>")
+        return FakeResp(good_zip)
+
+    monkeypatch.setattr(pd.urllib.request, "urlopen", fake_urlopen)
+    out = pd._download_verified(["https://bad.example/a.zip", "https://good.example/a.zip"], dst, zipfile.is_zipfile, "test")
+    assert out == dst
+    assert zipfile.is_zipfile(dst)
+    assert not dst.with_name(dst.name + ".part").exists()
+    assert seen == ["https://bad.example/a.zip", "https://good.example/a.zip"]
+

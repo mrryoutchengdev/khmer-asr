@@ -18,15 +18,22 @@ import json
 import random
 import tarfile
 import urllib.request
+import zipfile
 from collections import defaultdict
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Tuple
+from typing import Callable, Dict, Iterable, List, Optional, Tuple
 
 import soundfile as sf
 
 from khmer_asr.text import normalize_text
 
 OPENSLR42_URL = "https://www.openslr.org/resources/42/km_kh_male.zip"
+OPENSLR42_MIRRORS = (
+    "https://openslr.elda.org/resources/42/km_kh_male.zip",
+    "https://openslr.trmal.net/resources/42/km_kh_male.zip",
+    OPENSLR42_URL,
+    "https://openslr.magicdatatech.com/resources/42/km_kh_male.zip",
+)
 
 
 def detect_lang(text: str) -> str:
@@ -159,6 +166,58 @@ def prepare_manifest(
     return records
 
 
+def _is_nonempty_file(path: Path) -> bool:
+    return path.is_file() and path.stat().st_size > 0
+
+
+def _download_verified(
+    urls: Iterable[str],
+    dst: Path,
+    validator: Callable[[Path], bool],
+    label: str,
+) -> Path:
+    """Download atomically to ``dst.part``, validate it, and try fallback URLs if a mirror fails."""
+    if dst.is_file():
+        if validator(dst):
+            return dst
+        print(f"[{label}] Removing corrupted/incomplete cache file: {dst}")
+        dst.unlink(missing_ok=True)
+
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    part = dst.with_name(dst.name + ".part")
+    errors: List[str] = []
+    for url in urls:
+        part.unlink(missing_ok=True)
+        print(f"[{label}] Downloading {url} ...")
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; khmer-asr/0.1)"})
+            with urllib.request.urlopen(req, timeout=60) as resp, open(part, "wb") as out:
+                total = int(resp.headers.get("Content-Length") or 0)
+                done = 0
+                last_pct = -10
+                while True:
+                    chunk = resp.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    out.write(chunk)
+                    done += len(chunk)
+                    if total > 0:
+                        pct = int(done * 100 / total)
+                        if pct >= last_pct + 20 or pct == 100:
+                            last_pct = pct
+                            print(f"[{label}]   {pct}% ({done / (1024 * 1024):.1f}/{total / (1024 * 1024):.1f} MiB)")
+            if not validator(part):
+                raise ValueError(f"Downloaded file failed integrity check ({part.stat().st_size} bytes)")
+            part.replace(dst)
+            return dst
+        except Exception as e:
+            part.unlink(missing_ok=True)
+            errors.append(f"{url}: {e}")
+            print(f"[{label}] Failed from {url} ({e}); trying next mirror ...")
+
+    raise RuntimeError(f"[{label}] All download URLs failed:\n  - " + "\n  - ".join(errors))
+
+
 def prepare_openslr42(
     out_dir: Path,
     local_dir: Optional[Path],
@@ -166,17 +225,13 @@ def prepare_openslr42(
     max_dur: float,
 ) -> List[Dict]:
     """Download/parse OpenSLR-42 Khmer corpus (`line_index.tsv` + `wavs/`)."""
-    import zipfile
-
     if local_dir is None:
         dl_dir = out_dir / "downloads" / "openslr42"
         dl_dir.mkdir(parents=True, exist_ok=True)
         zip_path = dl_dir / "km_kh_male.zip"
-        if not zip_path.is_file():
-            print(f"[openslr42] Downloading {OPENSLR42_URL} ...")
-            urllib.request.urlretrieve(OPENSLR42_URL, zip_path)
+        _download_verified(OPENSLR42_MIRRORS, zip_path, zipfile.is_zipfile, "openslr42")
         extract_dir = dl_dir / "extracted"
-        if not extract_dir.exists():
+        if not extract_dir.exists() or not any(extract_dir.rglob("line_index.tsv")):
             print(f"[openslr42] Extracting to {extract_dir} ...")
             with zipfile.ZipFile(zip_path) as zf:
                 zf.extractall(extract_dir)
@@ -232,12 +287,8 @@ def prepare_fleurs(
         split_dir.mkdir(parents=True, exist_ok=True)
         tsv_path = wav_root / f"{hf_split}.tsv"
         tar_path = wav_root / f"{hf_split}.tar.gz"
-        if not tsv_path.is_file():
-            print(f"[{source_name}] Downloading {lang}/{hf_split}.tsv ...")
-            urllib.request.urlretrieve(f"{base}/{hf_split}.tsv", tsv_path)
-        if not tar_path.is_file():
-            print(f"[{source_name}] Downloading {lang}/{hf_split}.tar.gz ...")
-            urllib.request.urlretrieve(f"{base}/audio/{hf_split}.tar.gz", tar_path)
+        _download_verified([f"{base}/{hf_split}.tsv"], tsv_path, _is_nonempty_file, source_name)
+        _download_verified([f"{base}/audio/{hf_split}.tar.gz"], tar_path, tarfile.is_tarfile, source_name)
         if not any(split_dir.rglob("*.wav")):
             print(f"[{source_name}] Extracting {tar_path.name} ...")
             with tarfile.open(tar_path, "r:gz") as tf:
