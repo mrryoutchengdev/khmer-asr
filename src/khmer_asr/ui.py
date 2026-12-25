@@ -1,6 +1,6 @@
 """Local test page: upload a file or speak into the microphone.
 
-    cam-asr ui --model DIR           (needs: pip install 'cam-asr[ui]')
+    khmer-asr ui --model DIR         (ត្រូវការ: pip install 'khmer-asr[ui]')
 
 The browser decodes/records audio and sends raw float32 PCM over a websocket;
 the server feeds it to one recognition stream per connection and sends the
@@ -21,9 +21,9 @@ def create_app(asr, model_name: str = ""):
         from fastapi import FastAPI, WebSocket, WebSocketDisconnect
         from fastapi.responses import HTMLResponse, JSONResponse
     except ImportError as e:  # pragma: no cover
-        raise ImportError("The web UI needs extra packages: pip install 'cam-asr[ui]'") from e
+        raise ImportError("Web UI ត្រូវការកញ្ចប់បន្ថែម៖ pip install 'khmer-asr[ui]'") from e
 
-    app = FastAPI(title="Cam ASR")
+    app = FastAPI(title="Khmer ASR")
     lock = asyncio.Lock()   # one decode at a time: the recognizer is shared
 
     @app.get("/")
@@ -55,10 +55,10 @@ def create_app(asr, model_name: str = ""):
                     try:
                         cmd = json.loads(msg["text"])
                     except (ValueError, TypeError):
-                        await sock.send_text(json.dumps(dict(type="error", message="Invalid JSON command")))
+                        await sock.send_text(json.dumps(dict(type="error", message="ពាក្យបញ្ជា JSON មិនត្រឹមត្រូវ"), ensure_ascii=False))
                         continue
                     if not isinstance(cmd, dict):
-                        await sock.send_text(json.dumps(dict(type="error", message="Expected JSON object command")))
+                        await sock.send_text(json.dumps(dict(type="error", message="រំពឹងទុកពាក្យបញ្ជាជា JSON object"), ensure_ascii=False))
                         continue
                     if cmd.get("type") == "start":
                         words = [str(w) for w in (cmd.get("hotwords") or []) if str(w).strip()][:500]
@@ -66,12 +66,12 @@ def create_app(asr, model_name: str = ""):
                             score = float(cmd.get("hotwords_score") or 3.0)
                             req_rate = int(cmd.get("sample_rate") or 16000)
                             if req_rate <= 0:
-                                raise ValueError("sample_rate must be positive")
+                                raise ValueError("sample_rate ត្រូវតែជាចំនួនវិជ្ជមាន")
                             stream = asr.create_stream(hotwords=words if "hotwords" in cmd else None,
                                                        hotwords_score=score,
                                                        decoding_method=cmd.get("decoding_method") or None)
                         except (ValueError, TypeError) as e:
-                            await sock.send_text(json.dumps(dict(type="error", message=str(e))))
+                            await sock.send_text(json.dumps(dict(type="error", message=str(e)), ensure_ascii=False))
                             stream = None
                             continue
                         busy, last, sent_at = 0.0, None, 0.0
@@ -109,10 +109,10 @@ def serve(asr, host: str = "127.0.0.1", port: int = 8790, model_name: str = "", 
     try:
         import uvicorn
     except ImportError as e:  # pragma: no cover
-        raise ImportError("The web UI needs extra packages: pip install 'cam-asr[ui]'") from e
+        raise ImportError("Web UI ត្រូវការកញ្ចប់បន្ថែម៖ pip install 'khmer-asr[ui]'") from e
     app = create_app(asr, model_name)
     url = f"http://{'localhost' if host in ('127.0.0.1', '0.0.0.0') else host}:{port}"
-    print(f"Cam ASR web UI: {url}   (Ctrl+C to stop)")
+    print(f"Khmer ASR Web UI: {url}   (ចុច Ctrl+C ដើម្បីបញ្ឈប់)")
     if open_browser:
         import threading
         import webbrowser

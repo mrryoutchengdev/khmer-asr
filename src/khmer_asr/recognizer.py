@@ -1,4 +1,4 @@
-"""Streaming Khmer ASR: the public API. The recognition engine is in cam_asr.model."""
+"""Streaming Khmer ASR: the public API. The recognition engine is in khmer_asr.model."""
 from __future__ import annotations
 
 import os
@@ -73,8 +73,8 @@ DEFAULT_REPO = "mrrtmob/kiri-asr-small"     # default Khmer streaming model on t
 
 
 def default_repo() -> str:
-    """The Hub repo used when no model is given: $CAM_ASR_REPO, else DEFAULT_REPO."""
-    return os.environ.get("CAM_ASR_REPO") or DEFAULT_REPO
+    """The Hub repo used when no model is given: $KHMER_ASR_REPO, else DEFAULT_REPO."""
+    return os.environ.get("KHMER_ASR_REPO") or DEFAULT_REPO
 
 
 def download_model(repo_id: Optional[str] = None, precision: str = "fp32", revision: Optional[str] = None) -> Path:
@@ -94,7 +94,7 @@ def download_model(repo_id: Optional[str] = None, precision: str = "fp32", revis
         raise FileNotFoundError(
             f"Could not download the model '{repo_id}' from the Hugging Face Hub ({type(e).__name__}: "
             f"{str(e)[:200]}). Check the repo name and your connection, pass a local model folder "
-            f"instead, or set CAM_ASR_REPO to another repo.") from e
+            f"instead, or set KHMER_ASR_REPO to another repo.") from e
 
 
 def resolve_model(model: Optional[PathLike] = None, precision: str = "fp32", revision: Optional[str] = None) -> Path:
@@ -163,7 +163,7 @@ def _to_mono_float32(samples) -> np.ndarray:
 class Stream:
     """A live recognition stream. Feed audio as it arrives, read ``text`` any time."""
 
-    def __init__(self, asr: "CamASR", context_graph=None, skipped_hotwords=(), decoding_method: Optional[str] = None):
+    def __init__(self, asr: "KhmerASR", context_graph=None, skipped_hotwords=(), decoding_method: Optional[str] = None):
         self._asr = asr
         self._rec = asr._recognizer
         self._stream = self._rec.create_stream(context_graph, decoding_method)
@@ -256,11 +256,11 @@ class Stream:
         return self.text
 
 
-class CamASR:
+class KhmerASR:
     """Khmer streaming speech recogniser.
 
-    >>> asr = CamASR()                         # the default model, downloaded from the Hub once
-    >>> asr = CamASR("path/to/model")          # or a local folder with *.onnx and tokens.txt
+    >>> asr = KhmerASR()                       # the default model, downloaded from the Hub once
+    >>> asr = KhmerASR("path/to/model")        # or a local folder with *.onnx and tokens.txt
     >>> asr.transcribe("clip.wav").text
     >>> for partial in asr.stream_file("clip.wav"):
     ...     print(partial)
@@ -289,7 +289,7 @@ class CamASR:
         endpointing      split the transcript into segments at pauses (useful for long audio
                          and live microphones); off by default so one file gives one segment
         endpoint_silence seconds of trailing silence that ends a segment
-        hotwords         words and phrases to lean towards, e.g. ``["ភ្នំពេញ", "CamTube", "សៀមរាប"]``:
+        hotwords         words and phrases to lean towards, e.g. ``["ភ្នំពេញ", "អង្គរវត្ត", "សៀមរាប"]``:
                          names, places, terms the model would otherwise misspell. Needs modified_beam_search.
         hotwords_file    the same as a text file, one per line (``phrase :6`` sets its own strength)
         hotwords_score   bonus a complete hotword earns, whatever its length. 3 is gentle, 6 is firm;
@@ -298,7 +298,7 @@ class CamASR:
                          fewer characters. 0 = off. 1.5 with modified_beam_search works well.
         word_segmenter   used for word timestamps (``.words``): a function that splits Khmer text
                          without spaces into a list of words. Left out: the built-in splitter
-                         (``cam_asr.split_words``). ``False``: none, so Khmer is split only at
+                         (``khmer_asr.split_words``). ``False``: none, so Khmer is split only at
                          the spaces the model writes.
         """
         from .model import Recognizer
@@ -327,7 +327,7 @@ class CamASR:
         )
 
     @classmethod
-    def from_pretrained(cls, repo_id: str, revision: Optional[str] = None, **kwargs) -> "CamASR":
+    def from_pretrained(cls, repo_id: str, revision: Optional[str] = None, **kwargs) -> "KhmerASR":
         """Load a model folder from a Hugging Face Hub repo."""
         return cls(download_model(repo_id, kwargs.get("precision", "fp32"), revision), **kwargs)
 

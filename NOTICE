@@ -1,15 +1,16 @@
-Cam ASR
+Khmer ASR
 Copyright 2026 mrryoutchengdev
 
-This project is adapted from Kiri ASR (https://github.com/mrrtmob/kiri-asr),
+This project is adapted from Cam ASR (https://github.com/mrryoutchengdev/cam-asr)
+and Kiri ASR (https://github.com/mrrtmob/kiri-asr),
 licensed under the Apache License, Version 2.0.
 
-By default, Cam ASR downloads and runs the community model
+By default, Khmer ASR downloads and runs the community model
 `mrrtmob/kiri-asr-small` from the Hugging Face Hub
 (https://huggingface.co/mrrtmob/kiri-asr-small). Model weights are governed
 by the terms stated in that model's card on Hugging Face.
 
-Changes made in Cam ASR:
-- Rebranded package, CLI, environment variables, and web UI to `cam-asr` / `CamASR`.
-- Added `--version` flag to the CLI and refreshed the bilingual (Khmer/English) web UI.
-- Updated repository metadata and documentation for `mrryoutchengdev/cam-asr`.
+Changes made in Khmer ASR:
+- Cloned from `mrryoutchengdev/cam-asr` and rebranded package, CLI, environment variables, and web UI to `khmer-asr` / `KhmerASR`.
+- Focused documentation, CLI, and web UI strictly on Khmer (ភាសាខ្មែរ).
+- Updated repository metadata and documentation for `khmer-asr`.

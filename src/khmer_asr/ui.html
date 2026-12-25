@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cam ASR · Khmer Speech Recognition</title>
+<title>Khmer ASR — បំប្លែងសំឡេងខ្មែរទៅជាអត្ថបទ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -51,15 +51,15 @@
   @keyframes pulse { 50% { opacity: .25; } }
   .out { margin-top: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
   .out h2 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--muted);
-            text-transform: uppercase; letter-spacing: .06em; display: flex; justify-content: space-between; align-items: center; }
+            display: flex; justify-content: space-between; align-items: center; }
   #text { font-size: 21px; line-height: 1.9; min-height: 76px; word-break: break-word; }
   #text .tail { color: var(--pending); }
-  #text:empty::before { content: "អត្ថបទនឹងបង្ហាញនៅទីនេះ (Transcript appears here)"; color: var(--pending); font-size: 16px; }
+  #text:empty::before { content: "អត្ថបទនឹងបង្ហាញនៅទីនេះ"; color: var(--pending); font-size: 16px; }
   .meta { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px;
           border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
   .meta b { color: var(--ink); font-weight: 600; }
   .link { border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; padding: 0;
-          text-transform: none; letter-spacing: 0; font-weight: 600; }
+          font-weight: 600; }
   ol#segs { margin: 14px 0 0; padding: 0; list-style: none; font-size: 15px; }
   ol#segs li { display: flex; gap: 12px; padding: 5px 0; }
   ol#segs time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 13px; padding-top: 3px; }
@@ -89,24 +89,24 @@
 <main>
   <header>
     <div class="brand">
-      <span class="badge" aria-hidden="true">CA</span>
+      <span class="badge" aria-hidden="true">ខ្មែរ</span>
       <div>
-        <h1>Cam ASR</h1>
-        <div class="subtitle">បំប្លែងសំឡេងខ្មែរទៅជាអត្ថបទ · Real-time Khmer ASR</div>
+        <h1>Khmer ASR</h1>
+        <div class="subtitle">បំប្លែងសំឡេងខ្មែរទៅជាអត្ថបទដោយផ្ទាល់</div>
       </div>
     </div>
     <span id="model"></span>
   </header>
 
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="tab-upload" aria-selected="true">បញ្ចូលឯកសារ · Upload file</button>
-    <button class="tab" role="tab" id="tab-mic" aria-selected="false">មីក្រូហ្វូន · Microphone</button>
+    <button class="tab" role="tab" id="tab-upload" aria-selected="true">បញ្ចូលឯកសារ</button>
+    <button class="tab" role="tab" id="tab-mic" aria-selected="false">មីក្រូហ្វូន</button>
   </div>
 
   <section class="panel" id="panel-upload">
     <div class="drop" id="drop" tabindex="0">
-      <strong>ទម្លាក់ឯកសារសំឡេងនៅទីនេះ (Drop audio here)</strong> ឬចុចដើម្បីជ្រើសរើស<br>
-      <small>wav, mp3, m4a, flac, ogg &mdash; anything this browser can play</small>
+      <strong>ទម្លាក់ឯកសារសំឡេងនៅទីនេះ</strong> ឬចុចដើម្បីជ្រើសរើស<br>
+      <small>គាំទ្រ wav, mp3, m4a, flac, ogg និងឯកសារសំឡេងដែលកម្មវិធីរុករកអាចចាក់បាន</small>
     </div>
     <input type="file" id="file" accept="audio/*,video/*" hidden>
     <audio id="player" controls hidden></audio>
@@ -114,32 +114,32 @@
 
   <section class="panel" id="panel-mic" hidden>
     <div class="row">
-      <button class="main" id="micbtn">ចាប់ផ្តើមស្តាប់ · Start</button>
+      <button class="main" id="micbtn">ចាប់ផ្តើមស្តាប់</button>
       <canvas id="meter" width="600" height="88"></canvas>
     </div>
   </section>
 
   <div class="decode">
-    <label for="method">Decoding</label>
+    <label for="method">វិធីបំប្លែង</label>
     <select id="method">
-      <option value="modified_beam_search">Beam search (ត្រឹមត្រូវជាង / more accurate)</option>
-      <option value="greedy_search">Greedy (លឿនជាង / faster)</option>
+      <option value="modified_beam_search">Beam search (ត្រឹមត្រូវជាង)</option>
+      <option value="greedy_search">Greedy (លឿនជាង)</option>
     </select>
-    <small>Applies to the next file or recording.</small>
+    <small>នឹងអនុវត្តចំពោះឯកសារ ឬការថតលើកបន្ទាប់។</small>
   </div>
 
   <details class="hot" id="hot-box" hidden>
-    <summary>Hotwords <small id="hot-count"></small></summary>
-    <p>Names and terms the model should lean towards, one per line. They apply to the next file or recording.</p>
-    <textarea id="hot" lang="km" spellcheck="false" placeholder="ភ្នំពេញ&#10;CamTube&#10;សៀមរាប"></textarea>
+    <summary>ពាក្យគន្លឹះ <small id="hot-count"></small></summary>
+    <p>ឈ្មោះ និងពាក្យខ្មែរដែលចង់ឱ្យម៉ូដែលផ្តល់អាទិភាព (មួយជួរមួយពាក្យ)។ នឹងអនុវត្តចំពោះឯកសារ ឬការថតលើកបន្ទាប់។</p>
+    <textarea id="hot" lang="km" spellcheck="false" placeholder="ភ្នំពេញ&#10;អង្គរវត្ត&#10;សៀមរាប"></textarea>
     <div class="row">
-      <label for="hot-score">Strength</label>
+      <label for="hot-score">កម្រិតអាទិភាព</label>
       <select id="hot-score">
-        <option value="3">Gentle</option>
-        <option value="6">Firm</option>
-        <option value="9">Strong (may add words nobody said)</option>
+        <option value="3">ស្រាល</option>
+        <option value="6">មធ្យម</option>
+        <option value="9">ខ្លាំង (អាចបន្ថែមពាក្យដែលមិនបាននិយាយ)</option>
       </select>
-      <button class="link" id="hot-clear" type="button">Clear</button>
+      <button class="link" id="hot-clear" type="button">សម្អាត</button>
       <span id="hot-note" role="status"></span>
     </div>
   </details>
@@ -147,19 +147,18 @@
   <div id="err" role="alert"></div>
 
   <section class="out">
-    <h2><span id="state" class="status">រួចរាល់ · Ready</span><button class="link" id="copy">ចម្លង · Copy</button></h2>
+    <h2><span id="state" class="status">រួចរាល់</span><button class="link" id="copy">ចម្លង</button></h2>
     <div id="text" lang="km"></div>
     <ol id="segs"></ol>
     <div class="meta">
-      <span>Audio <b id="m-dur">&ndash;</b></span>
-      <span>Speed <b id="m-rtf">&ndash;</b></span>
-      <span>Characters <b id="m-chars">&ndash;</b></span>
+      <span>រយៈពេលសំឡេង <b id="m-dur">&ndash;</b></span>
+      <span>ល្បឿន <b id="m-rtf">&ndash;</b></span>
+      <span>តួអក្សរ <b id="m-chars">&ndash;</b></span>
     </div>
   </section>
 
   <footer>
-    <a href="https://github.com/mrryoutchengdev/cam-asr" target="_blank" rel="noreferrer">mrryoutchengdev/cam-asr</a>
-    &middot; Powered by <a href="https://huggingface.co/mrrtmob/kiri-asr-small" target="_blank" rel="noreferrer">mrrtmob/kiri-asr-small</a>
+    Khmer ASR · ដំណើរការដោយម៉ូដែល <a href="https://huggingface.co/mrrtmob/kiri-asr-small" target="_blank" rel="noreferrer">mrrtmob/kiri-asr-small</a>
   </footer>
 </main>
 
@@ -171,7 +170,7 @@ let ws = null, busy = false;
 fetch("/info").then(r => r.json()).then(i => {
   $("model").textContent = [i.model, i.precision].filter(Boolean).join(" · ");
   let m = i.decoding_method || "greedy_search";
-  try { m = localStorage.getItem("cam-asr-method") || m; } catch (e) {}
+  try { m = localStorage.getItem("khmer-asr-method") || m; } catch (e) {}
   $("method").value = m;
   methodChanged();
 }).catch(() => {});
@@ -179,20 +178,20 @@ function methodChanged() {
   $("hot-box").hidden = $("method").value !== "modified_beam_search";
 }
 $("method").addEventListener("change", () => {
-  try { localStorage.setItem("cam-asr-method", $("method").value); } catch (e) {}
+  try { localStorage.setItem("khmer-asr-method", $("method").value); } catch (e) {}
   methodChanged();
 });
 
-// ---- hotwords ----------------------------------------------------------------
+// ---- ពាក្យគន្លឹះ (hotwords) --------------------------------------------------
 function hotwords() { return $("hot").value.split("\n").map(s => s.trim()).filter(Boolean); }
 function hotChanged() {
   const n = hotwords().length;
-  $("hot-count").textContent = n ? n + (n === 1 ? " word" : " words") : "none";
-  try { localStorage.setItem("cam-asr-hotwords", $("hot").value); localStorage.setItem("cam-asr-hot-score", $("hot-score").value); } catch (e) {}
+  $("hot-count").textContent = n ? n + " ពាក្យ" : "គ្មាន";
+  try { localStorage.setItem("khmer-asr-hotwords", $("hot").value); localStorage.setItem("khmer-asr-hot-score", $("hot-score").value); } catch (e) {}
 }
 try {
-  $("hot").value = localStorage.getItem("cam-asr-hotwords") || "";
-  $("hot-score").value = localStorage.getItem("cam-asr-hot-score") || "3";
+  $("hot").value = localStorage.getItem("khmer-asr-hotwords") || "";
+  $("hot-score").value = localStorage.getItem("khmer-asr-hot-score") || "3";
 } catch (e) {}
 $("hot").addEventListener("input", hotChanged);
 $("hot-score").addEventListener("change", hotChanged);
@@ -201,7 +200,7 @@ hotChanged();
 
 function fmt(s) { const m = Math.floor(s / 60); return m + ":" + (s - m * 60).toFixed(1).padStart(4, "0"); }
 function setState(html) { $("state").innerHTML = html; }
-function fail(msg) { $("err").textContent = msg; setState("រួចរាល់ · Ready"); busy = false; }
+function fail(msg) { $("err").textContent = msg; setState("រួចរាល់"); busy = false; }
 
 function show(msg) {
   const done = msg.type === "final";
@@ -219,8 +218,8 @@ function show(msg) {
     tm.textContent = fmt(s.start) + " – " + fmt(s.end); sp.textContent = s.text; li.append(tm, sp); ol.append(li);
   }
   if (done) {
-    $("m-rtf").textContent = msg.rtf ? (1 / msg.rtf).toFixed(0) + "× real time" : "–";
-    setState("រួចរាល់ · Done"); busy = false;
+    $("m-rtf").textContent = msg.rtf ? (1 / msg.rtf).toFixed(0) + "× លឿនជាងពេលពិត" : "–";
+    setState("បានបញ្ចប់"); busy = false;
   }
 }
 
@@ -234,14 +233,14 @@ function connect(sampleRate) {
       $("hot-note").textContent = "";
       s.send(JSON.stringify(start)); resolve(s);
     };
-    s.onerror = () => reject(new Error("Cannot reach the server. Is `cam-asr ui` still running?"));
+    s.onerror = () => reject(new Error("មិនអាចភ្ជាប់ទៅម៉ាស៊ីនបម្រើបានទេ។ សូមពិនិត្យថា `khmer-asr ui` កំពុងដំណើរការ។"));
     s.onmessage = e => {
       const m = JSON.parse(e.data);
       if (m.type === "error") { fail(m.message); s.close(); return; }
       if (m.type === "hotwords") {
         $("hot-note").textContent = m.skipped.length
-          ? "Using " + m.used + ". Skipped (characters the model cannot write): " + m.skipped.join(", ")
-          : "Using " + m.used + (m.used === 1 ? " hotword" : " hotwords");
+          ? "កំពុងប្រើ " + m.used + " ពាក្យ។ បានរំលង (តួអក្សរដែលម៉ូដែលមិនស្គាល់)៖ " + m.skipped.join(", ")
+          : "កំពុងប្រើ " + m.used + " ពាក្យគន្លឹះ";
         return;
       }
       show(m); if (m.type === "final") s.close();
@@ -254,7 +253,7 @@ function reset() {
   for (const k of ["m-dur", "m-rtf", "m-chars"]) $(k).textContent = "–";
 }
 
-/* ---------- upload ---------- */
+/* ---------- បញ្ចូលឯកសារ ---------- */
 async function handleFile(file) {
   if (!file || busy) return;
   if (micOn) await stopMic();
@@ -269,7 +268,7 @@ async function handleFile(file) {
     const off = new OfflineAudioContext(1, Math.ceil(decoded.duration * RATE), RATE);
     const src = off.createBufferSource(); src.buffer = decoded; src.connect(off.destination); src.start();
     pcm = (await off.startRendering()).getChannelData(0);
-  } catch (e) { return fail("This browser could not decode that file. Try wav or mp3."); }
+  } catch (e) { return fail("មិនអាចអានឯកសារសំឡេងនេះបានទេ។ សូមសាកល្បងជាមួយ wav ឬ mp3។"); }
   try {
     ws = await connect(RATE);
     setState("កំពុងបំប្លែង…");
@@ -289,7 +288,7 @@ drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
 drop.ondragleave = () => drop.classList.remove("over");
 drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); handleFile(e.dataTransfer.files[0]); };
 
-/* ---------- microphone ---------- */
+/* ---------- មីក្រូហ្វូន ---------- */
 let micOn = false, actx = null, media = null, node = null, srcNode = null, sink = null, level = 0, raf = 0, lastChunk = 0, quiet = 0, watch = 0;
 const WORKLET = `
 class Tap extends AudioWorkletProcessor {
@@ -320,7 +319,7 @@ async function startMic() {
   reset(); $("micbtn").disabled = true;
   try {
     media = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
-  } catch (e) { $("micbtn").disabled = false; return fail("Microphone access was refused. Allow it for this page and try again."); }
+  } catch (e) { $("micbtn").disabled = false; return fail("ការប្រើមីក្រូហ្វូនត្រូវបានបដិសេធ។ សូមអនុញ្ញាតសិទ្ធិសម្រាប់ទំព័រនេះ ហើយសាកល្បងម្តងទៀត។"); }
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     try { actx = new AC({ sampleRate: RATE }); } catch (e) { actx = new AC(); }
@@ -338,20 +337,20 @@ async function startMic() {
     sink = actx.createGain(); sink.gain.value = 0;
     srcNode.connect(node); node.connect(sink); sink.connect(actx.destination);
     if (actx.state !== "running") await actx.resume();
-    media.getAudioTracks()[0].onended = () => { $("err").textContent = "The microphone was disconnected."; stopMic(); };
+    media.getAudioTracks()[0].onended = () => { $("err").textContent = "មីក្រូហ្វូនត្រូវបានផ្តាច់។"; stopMic(); };
     lastChunk = performance.now(); quiet = 0;
     watch = setInterval(() => {
       if (!micOn) return;
       if (actx.state !== "running") actx.resume();
       const idle = performance.now() - lastChunk;
-      $("err").textContent = idle > 1500 ? "No audio is arriving from the microphone. Press Stop and start again."
-        : quiet > 40 ? "The microphone is sending silence. Check the input device and its level in System Settings → Sound."
+      $("err").textContent = idle > 1500 ? "មិនមានសំឡេងចូលពីមីក្រូហ្វូនទេ។ សូមចុចបញ្ឈប់ ហើយចាប់ផ្តើមម្តងទៀត។"
+        : quiet > 40 ? "មីក្រូហ្វូនកំពុងបញ្ជូនភាពស្ងាត់។ សូមពិនិត្យឧបករណ៍បញ្ចូលសំឡេង និងកម្រិតសំឡេង។"
         : "";
     }, 500);
   } catch (e) { media.getTracks().forEach(t => t.stop()); $("micbtn").disabled = false; return fail(e.message); }
   micOn = busy = true;
-  $("micbtn").disabled = false; $("micbtn").textContent = "ឈប់ · Stop"; $("micbtn").classList.add("rec");
-  setState('<span class="dot"></span>កំពុងស្តាប់ · Listening');
+  $("micbtn").disabled = false; $("micbtn").textContent = "ឈប់"; $("micbtn").classList.add("rec");
+  setState('<span class="dot"></span>កំពុងស្តាប់');
   drawMeter();
 }
 
@@ -362,13 +361,13 @@ async function stopMic() {
   if (node) { node.port.onmessage = null; node.disconnect(); }
   if (media) media.getTracks().forEach(t => t.stop());
   if (actx) await actx.close();
-  $("micbtn").textContent = "ចាប់ផ្តើមស្តាប់ · Start"; $("micbtn").classList.remove("rec");
+  $("micbtn").textContent = "ចាប់ផ្តើមស្តាប់"; $("micbtn").classList.remove("rec");
   setState("កំពុងបញ្ចប់…");
   if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: "stop" })); else busy = false;
 }
 $("micbtn").onclick = () => micOn ? stopMic() : startMic();
 
-/* ---------- tabs, copy ---------- */
+/* ---------- ផ្ទាំង, ចម្លង ---------- */
 function tab(which) {
   for (const k of ["upload", "mic"]) {
     $("tab-" + k).setAttribute("aria-selected", k === which);
@@ -388,7 +387,7 @@ $("copy").onclick = async () => {
     document.body.appendChild(ta); ta.select();
     try { document.execCommand("copy"); } finally { ta.remove(); }
   }
-  $("copy").textContent = "បានចម្លង · Copied"; setTimeout(() => $("copy").textContent = "ចម្លង · Copy", 1200);
+  $("copy").textContent = "បានចម្លង"; setTimeout(() => $("copy").textContent = "ចម្លង", 1200);
 };
 </script>
 </body>

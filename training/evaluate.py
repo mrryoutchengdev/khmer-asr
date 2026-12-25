@@ -1,4 +1,4 @@
-"""Evaluate an exported Cam ASR ONNX model on a JSONL test manifest."""
+"""Evaluate an exported Khmer ASR ONNX model on a JSONL test manifest."""
 from __future__ import annotations
 
 import argparse
@@ -9,11 +9,11 @@ from typing import Dict, List
 
 import numpy as np
 
-from cam_asr import CamASR, cer
+from khmer_asr import KhmerASR, cer
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description="Evaluate a Cam ASR model on a JSONL manifest")
+    p = argparse.ArgumentParser(description="Evaluate a Khmer ASR model on a JSONL manifest")
     p.add_argument("--model", required=True, help="local model directory or Hugging Face repo id")
     p.add_argument("--manifest", type=Path, required=True, help="test.jsonl manifest")
     p.add_argument("--precision", choices=["fp32", "int8"], default="fp32")
@@ -24,7 +24,7 @@ def main(argv=None) -> int:
     p.add_argument("--out-json", type=Path, default=None, help="optional summary JSON output path")
     args = p.parse_args(argv)
 
-    asr = CamASR(
+    asr = KhmerASR(
         args.model,
         precision=args.precision,
         decoding_method=args.decoding_method,

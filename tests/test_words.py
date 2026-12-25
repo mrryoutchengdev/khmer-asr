@@ -1,6 +1,6 @@
 import pytest
 
-from cam_asr.words import MAX_TOKEN_SECONDS, build_words
+from khmer_asr.words import MAX_TOKEN_SECONDS, build_words
 
 
 def fake_segmenter(text):

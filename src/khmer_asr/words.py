@@ -5,7 +5,7 @@ is built from the tokens that spell it:
 
   * text is split at spaces, and where Khmer script meets Latin letters or digits;
   * a stretch of Khmer has no spaces between its words, so it goes through a Khmer word
-    splitter (cam_asr.khmer_words, or one you pass in). Without one, a stretch of Khmer
+    splitter (khmer_asr.khmer_words, or one you pass in). Without one, a stretch of Khmer
     between two spaces stays one unit;
   * punctuation stays with the word before it.
 

@@ -1,4 +1,4 @@
-"""Upload an exported Cam ASR model folder to the Hugging Face Hub with a generated model card."""
+"""Upload an exported Khmer ASR model folder to the Hugging Face Hub with a generated model card."""
 from __future__ import annotations
 
 import argparse
@@ -28,19 +28,19 @@ tags:
 - khmer
 - onnx
 - streaming
-- cam-asr
+- khmer-asr
 ---
 
 # {repo_id}
 
-Streaming Khmer speech recognition model exported for **[cam-asr](https://github.com/mrryoutchengdev/cam-asr)**.
+Streaming Khmer speech recognition model exported for **[khmer-asr](https://github.com/mrryoutchengdev/khmer-asr)**.
 
 ## Usage
 
 ```python
-from cam_asr import CamASR
+from khmer_asr import KhmerASR
 
-asr = CamASR("{repo_id}")
+asr = KhmerASR("{repo_id}")
 print(asr.transcribe("clip.wav").text)
 ```
 
@@ -54,9 +54,9 @@ print(asr.transcribe("clip.wav").text)
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description="Upload a Cam ASR model folder to Hugging Face Hub")
+    p = argparse.ArgumentParser(description="Upload a Khmer ASR model folder to Hugging Face Hub")
     p.add_argument("--model-dir", type=Path, required=True)
-    p.add_argument("--repo-id", required=True, help="e.g. mrryoutchengdev/cam-asr-small")
+    p.add_argument("--repo-id", required=True, help="e.g. mrryoutchengdev/khmer-asr-small")
     p.add_argument("--eval-json", type=Path, default=None)
     p.add_argument("--private", action="store_true")
     args = p.parse_args(argv)

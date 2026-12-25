@@ -1,6 +1,6 @@
-"""Train a Khmer SentencePiece BPE tokenizer and export Cam ASR `tokens.txt` + `bpe.model`.
+"""Train a Khmer SentencePiece BPE tokenizer and export Khmer ASR `tokens.txt` + `bpe.model`.
 
-Guarantees token ID 0 is `<blk>` (blank), matching `cam_asr.model.engine.BLANK = 0`.
+Guarantees token ID 0 is `<blk>` (blank), matching `khmer_asr.model.engine.BLANK = 0`.
 If `sentencepiece` is unavailable, falls back to a clean character-level tokenizer
 so unit tests / smoke tests still work out of the box.
 """
@@ -81,7 +81,7 @@ def train_bpe(
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description="Train Khmer tokenizer and export tokens.txt for Cam ASR")
+    p = argparse.ArgumentParser(description="Train Khmer tokenizer and export tokens.txt for Khmer ASR")
     p.add_argument("--manifest", type=Path, required=True, help="train.jsonl manifest")
     p.add_argument("--out-dir", type=Path, default=Path("data/lang_bpe"), help="output directory")
     p.add_argument("--vocab-size", type=int, default=500, help="target BPE vocabulary size (default: 500)")

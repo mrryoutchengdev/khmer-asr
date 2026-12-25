@@ -1,4 +1,4 @@
-"""Prepare unified Khmer ASR JSONL manifests for Cam ASR training.
+"""Prepare unified Khmer ASR JSONL manifests for Khmer ASR training.
 
 Supported sources:
   1. openslr42  -- OpenSLR-42 Khmer speech corpus (downloads automatically or reads --local-dir)
@@ -22,7 +22,7 @@ from typing import Dict, Iterable, List, Optional, Tuple
 
 import soundfile as sf
 
-from cam_asr.text import normalize_text
+from khmer_asr.text import normalize_text
 
 OPENSLR42_URL = "https://www.openslr.org/resources/42/km_kh_male.zip"
 
@@ -119,7 +119,7 @@ def prepare_manifest(
     min_dur: float,
     max_dur: float,
 ) -> List[Dict]:
-    """Ingest existing JSONL manifests (supports Cam ASR, Lhotse-lite, or YouTube clip manifests)."""
+    """Ingest existing JSONL manifests (supports Khmer ASR, Lhotse-lite, or YouTube clip manifests)."""
     records: List[Dict] = []
     for mp in manifest_paths:
         with open(mp, encoding="utf-8") as f:
@@ -288,7 +288,7 @@ def write_jsonl(path: Path, records: List[Dict]) -> None:
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description="Prepare unified Khmer ASR JSONL manifests for Cam ASR")
+    p = argparse.ArgumentParser(description="Prepare unified Khmer ASR JSONL manifests for Khmer ASR")
     p.add_argument("--out-dir", type=Path, default=Path("data/manifests"), help="output directory for JSONL manifests")
     p.add_argument("--openslr42", action="store_true", help="include OpenSLR-42 Khmer corpus")
     p.add_argument("--openslr42-dir", type=Path, default=None, help="use an already extracted OpenSLR-42 directory")

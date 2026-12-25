@@ -1,13 +1,13 @@
-"""Streaming causal Conformer/Zipformer-style Transducer model for Cam ASR.
+"""Streaming causal Conformer/Zipformer-style Transducer model for Khmer ASR.
 
-Designed to export directly to the three ONNX files expected by `cam_asr.model.engine`:
+Designed to export directly to the three ONNX files expected by `khmer_asr.model.engine`:
   - `encoder.onnx`  (inputs: `x`, `cached_*`; outputs: `encoder_out`, `new_cached_*`;
                      custom metadata: `T`, `decode_chunk_len`)
   - `decoder.onnx`  (input: `y` [B, context_size] int64; output: `decoder_out` [B, joiner_dim])
   - `joiner.onnx`   (inputs: `encoder_out`, `decoder_out`; output: `logit` [B, vocab_size])
 
 Subsampling factor is 4x (10 ms log-mel frames -> 40 ms encoder frames), matching
-`cam_asr.model.engine.FRAME_SECONDS = 0.04`.
+`khmer_asr.model.engine.FRAME_SECONDS = 0.04`.
 """
 from __future__ import annotations
 
@@ -244,7 +244,7 @@ class StreamingEncoderLayer(nn.Module):
         return self.final_norm(x), new_k, new_v, new_conv
 
 
-class CamEncoder(nn.Module):
+class KhmerEncoder(nn.Module):
     def __init__(self, cfg: ModelConfig):
         super().__init__()
         self.cfg = cfg
@@ -269,7 +269,7 @@ class CamEncoder(nn.Module):
 class StatelessDecoder(nn.Module):
     """Stateless prediction network over the last `context_size` tokens.
 
-    Padding IDs (`-1`, passed by `cam_asr.model.engine` at stream start) are clamped to `0` (`<blk>`).
+    Padding IDs (`-1`, passed by `khmer_asr.model.engine` at stream start) are clamped to `0` (`<blk>`).
     """
 
     def __init__(self, cfg: ModelConfig):
@@ -312,11 +312,11 @@ class Joiner(nn.Module):
         return self.out_linear(z)
 
 
-class CamZipformerTransducer(nn.Module):
+class KhmerZipformerTransducer(nn.Module):
     def __init__(self, cfg: ModelConfig):
         super().__init__()
         self.cfg = cfg
-        self.encoder = CamEncoder(cfg)
+        self.encoder = KhmerEncoder(cfg)
         self.decoder = StatelessDecoder(cfg)
         self.joiner = Joiner(cfg)
 

@@ -1,4 +1,4 @@
-"""Train a streaming Cam ASR Zipformer Transducer model from JSONL manifests.
+"""Train a streaming Khmer ASR Zipformer Transducer model from JSONL manifests.
 
 Example (GPU):
     python training/train.py \
@@ -6,7 +6,7 @@ Example (GPU):
         --dev-manifest data/manifests/dev.jsonl \
         --tokens data/lang_bpe/tokens.txt \
         --bpe-model data/lang_bpe/bpe.model \
-        --preset small --epochs 30 --batch-size 16 --out-dir exp/cam-asr-small
+        --preset small --epochs 30 --batch-size 16 --out-dir exp/khmer-asr-small
 """
 from __future__ import annotations
 
@@ -22,15 +22,15 @@ import soundfile as sf
 import torch
 from torch.utils.data import DataLoader, Dataset
 
-from cam_asr.model.engine import BLANK, load_tokens
-from cam_asr.model.features import SAMPLE_RATE, fbank
-from cam_asr.model.resample import Resampler
-from cam_asr.text import cer
+from khmer_asr.model.engine import BLANK, load_tokens
+from khmer_asr.model.features import SAMPLE_RATE, fbank
+from khmer_asr.model.resample import Resampler
+from khmer_asr.text import cer
 
 if __package__:
-    from .model import CamZipformerTransducer, ModelConfig, rnnt_loss
+    from .model import KhmerZipformerTransducer, ModelConfig, rnnt_loss
 else:
-    from model import CamZipformerTransducer, ModelConfig, rnnt_loss
+    from model import KhmerZipformerTransducer, ModelConfig, rnnt_loss
 
 
 class TextEncoder:
@@ -141,7 +141,7 @@ def spec_augment(feats: torch.Tensor, freq_masks: int = 2, time_masks: int = 2, 
 
 
 @torch.no_grad()
-def greedy_eval_cer(model: CamZipformerTransducer, loader: DataLoader, encoder: TextEncoder, device: torch.device) -> float:
+def greedy_eval_cer(model: KhmerZipformerTransducer, loader: DataLoader, encoder: TextEncoder, device: torch.device) -> float:
     model.eval()
     cers: List[float] = []
     for feats, feat_lens, _, _, texts in loader:
@@ -167,7 +167,7 @@ def greedy_eval_cer(model: CamZipformerTransducer, loader: DataLoader, encoder: 
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description="Train Cam ASR streaming Zipformer transducer")
+    p = argparse.ArgumentParser(description="Train Khmer ASR streaming Zipformer transducer")
     p.add_argument("--train-manifest", type=Path, required=True)
     p.add_argument("--dev-manifest", type=Path, default=None)
     p.add_argument("--tokens", type=Path, required=True)
@@ -185,7 +185,7 @@ def main(argv=None) -> int:
     p.add_argument("--device", default="auto", help="auto, cpu, or cuda")
     p.add_argument("--spec-augment", action="store_true", help="enable SpecAugment during training")
     p.add_argument("--resume", type=Path, default=None, help="resume from a checkpoint (.pt)")
-    p.add_argument("--out-dir", type=Path, default=Path("exp/cam-asr"))
+    p.add_argument("--out-dir", type=Path, default=Path("exp/khmer-asr"))
     args = p.parse_args(argv)
 
     torch.manual_seed(args.seed)
@@ -198,7 +198,7 @@ def main(argv=None) -> int:
 
     text_enc = TextEncoder(args.tokens, args.bpe_model)
     cfg = ModelConfig.preset(args.preset, vocab_size=len(text_enc.tokens))
-    model = CamZipformerTransducer(cfg).to(device)
+    model = KhmerZipformerTransducer(cfg).to(device)
     print(f"[train] device={device} preset={args.preset} vocab={cfg.vocab_size} params={model.num_parameters():,}")
 
     train_ds = ASRDataset(args.train_manifest, text_enc, max_frames=args.max_frames)

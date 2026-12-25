@@ -10,7 +10,7 @@ from typing import List, Tuple
 import numpy as np
 import soundfile as sf
 
-from cam_asr.text import normalize_text
+from khmer_asr.text import normalize_text
 
 _TIME_RE = re.compile(r"(\d+):(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(\d+):(\d{2}):(\d{2})[,.](\d{3})")
 

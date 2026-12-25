@@ -1,4 +1,4 @@
-"""Make src/cam_asr/data/khmer_words.json.gz from the khmer-nltk word segmentation model.
+"""Make src/khmer_asr/data/khmer_words.json.gz from the khmer-nltk word segmentation model.
 
     pip install khmer-nltk==1.6
     python scripts/export_khmer_words.py [MIN_WEIGHT]
@@ -17,7 +17,7 @@ import sys
 import khmernltk
 
 MIN_WEIGHT = float(sys.argv[1]) if len(sys.argv) > 1 else 0.0
-OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), "..", "src", "cam_asr", "data", "khmer_words.json.gz")
+OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), "..", "src", "khmer_asr", "data", "khmer_words.json.gz")
 
 path = glob.glob(os.path.join(os.path.dirname(khmernltk.__file__), "word_tokenize", "sklearn_crf_ner_10000.sav"))[0]
 crf = pickle.load(open(path, "rb"))

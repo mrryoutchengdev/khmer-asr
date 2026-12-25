@@ -1,4 +1,4 @@
-"""Export a trained Cam ASR checkpoint (.pt) to streaming ONNX files compatible with `CamASR`.
+"""Export a trained Khmer ASR checkpoint (.pt) to streaming ONNX files compatible with `KhmerASR`.
 
 Produces:
   - encoder.onnx  (with custom metadata `T` and `decode_chunk_len`, and `new_cached_*` outputs)
@@ -21,13 +21,13 @@ import torch
 import torch.nn as nn
 
 if __package__:
-    from .model import CamZipformerTransducer, ModelConfig
+    from .model import KhmerZipformerTransducer, ModelConfig
 else:
-    from model import CamZipformerTransducer, ModelConfig
+    from model import KhmerZipformerTransducer, ModelConfig
 
 
 class StreamingEncoderExport(nn.Module):
-    """Wraps CamEncoder with explicit flat state tensors for `cam_asr.model.engine`."""
+    """Wraps KhmerEncoder with explicit flat state tensors for `khmer_asr.model.engine`."""
 
     def __init__(self, encoder):
         super().__init__()
@@ -81,7 +81,7 @@ def export_checkpoint(
     out_dir.mkdir(parents=True, exist_ok=True)
     ckpt = torch.load(checkpoint, map_location="cpu", weights_only=False)
     cfg = ModelConfig(**ckpt["config"])
-    model = CamZipformerTransducer(cfg)
+    model = KhmerZipformerTransducer(cfg)
     model.load_state_dict(ckpt["model"])
     model.eval()
 
@@ -115,7 +115,7 @@ def export_checkpoint(
     _add_onnx_metadata(enc_path, {
         "T": str(cfg.chunk_frames),
         "decode_chunk_len": str(cfg.chunk_frames),
-        "model_type": "cam-asr-zipformer",
+        "model_type": "khmer-asr-zipformer",
         "vocab_size": str(cfg.vocab_size),
     })
 
@@ -168,16 +168,16 @@ def export_checkpoint(
                 _add_onnx_metadata(dst, {
                     "T": str(cfg.chunk_frames),
                     "decode_chunk_len": str(cfg.chunk_frames),
-                    "model_type": "cam-asr-zipformer",
+                    "model_type": "khmer-asr-zipformer",
                     "vocab_size": str(cfg.vocab_size),
                 })
 
-    print(f"[export] Exported Cam ASR ONNX model to {out_dir}")
+    print(f"[export] Exported Khmer ASR ONNX model to {out_dir}")
     return out_dir
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description="Export Cam ASR checkpoint to streaming ONNX format")
+    p = argparse.ArgumentParser(description="Export Khmer ASR checkpoint to streaming ONNX format")
     p.add_argument("--checkpoint", type=Path, required=True, help="path to best.pt or last.pt")
     p.add_argument("--tokens", type=Path, required=True, help="path to tokens.txt")
     p.add_argument("--bpe-model", type=Path, default=None, help="optional path to bpe.model")

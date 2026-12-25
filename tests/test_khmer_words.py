@@ -1,8 +1,8 @@
 import json
 from pathlib import Path
 
-from cam_asr import split_words
-from cam_asr.khmer_words import clusters
+from khmer_asr import split_words
+from khmer_asr.khmer_words import clusters
 
 # text -> words, written by this splitter at the time it was checked against khmer-nltk 1.6
 # (FLEURS Khmer test sentences and a few edge cases).

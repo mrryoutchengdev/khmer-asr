@@ -1,6 +1,6 @@
 import pytest
 
-from cam_asr import cer, normalize_text
+from khmer_asr import cer, normalize_text
 
 
 def test_normalize():
@@ -23,8 +23,8 @@ def test_features_and_resampling():
     """The built-in audio front end: sizes are right and feeding in pieces changes nothing."""
     import numpy as np
 
-    from cam_asr.model.features import OnlineFbank, fbank
-    from cam_asr.model.resample import Resampler
+    from khmer_asr.model.features import OnlineFbank, fbank
+    from khmer_asr.model.resample import Resampler
 
     rng = np.random.default_rng(0)
     x = (rng.standard_normal(16000) * 0.1).astype(np.float32)
@@ -45,7 +45,7 @@ def test_features_and_resampling():
 
 def test_hotword_matcher():
     """A finished hotword keeps its bonus; an unfinished or broken one keeps nothing."""
-    from cam_asr.model.hotwords import ContextGraph, Tokenizer, parse_hotwords
+    from khmer_asr.model.hotwords import ContextGraph, Tokenizer, parse_hotwords
 
     g = ContextGraph([((1, 2, 3), 6.0), ((7,), 3.0)])
 

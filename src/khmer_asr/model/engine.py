@@ -121,7 +121,7 @@ class Recognizer:
             self.chunk_frames = int(meta["T"])                  # feature frames the encoder reads per call
             self.chunk_shift = int(meta["decode_chunk_len"])    # ... of which this many are new
         except KeyError as e:
-            raise ValueError(f"{Path(str(encoder)).name} is not a streaming Cam ASR encoder (missing {e} in its metadata)") from e
+            raise ValueError(f"{Path(str(encoder)).name} is not a streaming Khmer ASR encoder (missing {e} in its metadata)") from e
         self._enc_inputs = self.encoder.get_inputs()
         self._enc_outputs = [o.name for o in self.encoder.get_outputs()]
         self.context_size = int(self.decoder.get_inputs()[0].shape[1])

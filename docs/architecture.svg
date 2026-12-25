@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 740" width="940" height="740" font-family="'Times New Roman', Times, 'Nimbus Roman', serif">
-  <title>Cam ASR architecture</title>
+  <title>Khmer ASR architecture</title>
   <desc>Figure in the style of a research paper. A 16 kHz waveform is converted to 80-dimensional log-mel features at 100 Hz, subsampled by a convolutional front end to 50 Hz, and passed through six causal Zipformer stacks running at 50, 25, 12.5, 6.25, 12.5 and 25 Hz, then downsampled to 25 Hz. A stateless decoder embeds the last two tokens and applies a one-dimensional convolution. The joiner projects both outputs, adds them, applies tanh and a linear layer with softmax over 500 BPE units. A search step picks tokens and feeds them back to the decoder.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
@@ -149,6 +149,6 @@
   <path class="rule" d="M540 630 H880"/>
 
   <!-- ============ caption ============ -->
-  <text class="cap" x="470" y="694" text-anchor="middle"><tspan font-weight="bold">Figure 1.</tspan> Architecture of Cam ASR, a streaming transducer with a causal Zipformer encoder.</text>
+  <text class="cap" x="470" y="694" text-anchor="middle"><tspan font-weight="bold">Figure 1.</tspan> Architecture of Khmer ASR, a streaming transducer with a causal Zipformer encoder.</text>
   <text class="cap" x="470" y="714" text-anchor="middle">Box widths in the encoder indicate the frame rate of each stack; the dashed arrow feeds each emitted token back.</text>
 </svg>

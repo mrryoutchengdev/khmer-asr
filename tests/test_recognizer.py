@@ -1,15 +1,15 @@
-"""Model tests run only when CAM_ASR_MODEL (export folder) and
-CAM_ASR_WAV (a test clip) are set."""
+"""Model tests run only when KHMER_ASR_MODEL (export folder) and
+KHMER_ASR_WAV (a test clip) are set."""
 import os
 
 import numpy as np
 import pytest
 
-from cam_asr import CamASR, find_model_files
+from khmer_asr import KhmerASR, find_model_files
 
-MODEL = os.environ.get("CAM_ASR_MODEL")
-WAV = os.environ.get("CAM_ASR_WAV")
-needs_model = pytest.mark.skipif(not (MODEL and WAV), reason="set CAM_ASR_MODEL and CAM_ASR_WAV")
+MODEL = os.environ.get("KHMER_ASR_MODEL")
+WAV = os.environ.get("KHMER_ASR_WAV")
+needs_model = pytest.mark.skipif(not (MODEL and WAV), reason="set KHMER_ASR_MODEL and KHMER_ASR_WAV")
 
 
 def test_missing_dir():
@@ -31,14 +31,14 @@ def test_find_model_files(tmp_path):
 
 def test_resolve_model(tmp_path, monkeypatch):
     """No argument -> the default Hub repo; "user/repo" -> that repo; a folder -> the folder."""
-    import cam_asr.recognizer as rec
+    import khmer_asr.recognizer as rec
 
     calls = []
     monkeypatch.setattr(rec, "download_model", lambda repo, precision, revision: calls.append((repo, precision, revision)) or tmp_path)
-    monkeypatch.delenv("CAM_ASR_REPO", raising=False)
+    monkeypatch.delenv("KHMER_ASR_REPO", raising=False)
     assert rec.resolve_model(None) == tmp_path and calls[-1] == (None, "fp32", None)
     assert rec.default_repo() == rec.DEFAULT_REPO
-    monkeypatch.setenv("CAM_ASR_REPO", "someone/other")
+    monkeypatch.setenv("KHMER_ASR_REPO", "someone/other")
     assert rec.default_repo() == "someone/other"
     assert rec.resolve_model("user/repo", "fp32", "v1") == tmp_path and calls[-1] == ("user/repo", "fp32", "v1")
     n = len(calls)
@@ -51,7 +51,7 @@ def test_resolve_model(tmp_path, monkeypatch):
 
 def test_missing_hub_repo_is_a_clear_error(monkeypatch):
     import huggingface_hub
-    import cam_asr.recognizer as rec
+    import khmer_asr.recognizer as rec
 
     def boom(*a, **k):
         raise RuntimeError("404 repo not found")
@@ -65,7 +65,7 @@ def test_missing_hub_repo_is_a_clear_error(monkeypatch):
 def test_transcribe_file_and_array(precision):
     import soundfile as sf
 
-    asr = CamASR(MODEL, precision=precision)
+    asr = KhmerASR(MODEL, precision=precision)
     r = asr.transcribe(WAV)
     assert r.duration > 0 and r.rtf > 0 and isinstance(r.text, str)
     samples_f32, sr = sf.read(WAV, dtype="float32")
@@ -81,7 +81,7 @@ def test_transcribe_file_and_array(precision):
 
 @needs_model
 def test_stream_api():
-    asr = CamASR(MODEL, endpointing=True)
+    asr = KhmerASR(MODEL, endpointing=True)
     s = asr.create_stream()
     s.feed(np.zeros(8000, dtype=np.float32), 8000)                      # other sample rates are accepted
     assert s.duration == pytest.approx(1.0)
@@ -99,7 +99,7 @@ def test_word_timestamps(method):
 
     samples, sr = sf.read(WAV, dtype="float32", always_2d=True)
     samples = np.concatenate([samples.mean(axis=1), np.zeros(2 * sr, np.float32), samples.mean(axis=1)])
-    asr = CamASR(MODEL, decoding_method=method, endpointing=True, word_segmenter=False)
+    asr = KhmerASR(MODEL, decoding_method=method, endpointing=True, word_segmenter=False)
     stream = asr.create_stream()
     for i in range(0, len(samples), sr // 10):
         stream.feed(samples[i:i + sr // 10], sr)
@@ -119,13 +119,13 @@ def test_word_timestamps(method):
 @needs_model
 def test_hotwords_run_and_need_beam_search():
     with pytest.raises(ValueError, match="modified_beam_search"):
-        CamASR(MODEL, hotwords=["សៀមរាប"])
-    asr = CamASR(MODEL, decoding_method="modified_beam_search", hotwords=["សៀមរាប", "中文", "CamTube :6"])
+        KhmerASR(MODEL, hotwords=["សៀមរាប"])
+    asr = KhmerASR(MODEL, decoding_method="modified_beam_search", hotwords=["សៀមរាប", "中文", "អង្គរវត្ត :6"])
     assert asr.skipped_hotwords == ["中文"]                 # no tokens for these characters
-    assert ("camtube", 6.0) in [(normalize(h), s) for h, s in asr.hotwords]
+    assert ("អង្គរវត្ត", 6.0) in [(normalize(h), s) for h, s in asr.hotwords]
     assert isinstance(asr.transcribe(WAV).text, str)
 
 
 def normalize(text):
-    from cam_asr import normalize_text
+    from khmer_asr import normalize_text
     return normalize_text(text)
