@@ -346,15 +346,19 @@ def rnnt_loss(
     try:
         import torchaudio
         with torch.amp.autocast(device_type=logits.device.type, enabled=False):
-            logits_f32 = logits.float().contiguous()
-            targets_i32 = targets.int().contiguous()
-            t_lens = logit_lengths.int().clamp(min=1, max=logits_f32.size(1)).contiguous()
-            u_lens = target_lengths.int().clamp(min=0, max=targets_i32.size(1)).contiguous()
+            t_lens = logit_lengths.int().clamp(min=1, max=logits.size(1))
+            u_lens = target_lengths.int().clamp(min=0, max=targets.size(1))
+            max_t = int(t_lens.max().item())
+            max_u = int(u_lens.max().item())
+            # torchaudio CUDA kernel requires max(logit_lengths) == logits.size(1)
+            # and max(target_lengths) == targets.size(1).
+            logits_f32 = logits[:, :max_t, : max_u + 1, :].float().contiguous()
+            targets_i32 = targets[:, :max_u].int().contiguous()
             return torchaudio.functional.rnnt_loss(
                 logits=logits_f32,
                 targets=targets_i32,
-                logit_lengths=t_lens,
-                target_lengths=u_lens,
+                logit_lengths=t_lens.contiguous(),
+                target_lengths=u_lens.contiguous(),
                 blank=blank,
                 reduction="mean",
             )
