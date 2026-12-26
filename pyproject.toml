@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "khmer-asr"
-version = "0.1.2"
+version = "1.0.0"
 description = "Khmer ASR: កម្មវិធីស្គាល់សំឡេងភាសាខ្មែរដោយស្វ័យប្រវត្តិ (Python library, CLI, និង Web UI)"
 readme = "README.md"
 requires-python = ">=3.9"
