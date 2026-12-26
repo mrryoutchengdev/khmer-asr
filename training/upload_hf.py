@@ -68,6 +68,20 @@ def main(argv=None) -> int:
     p.add_argument("--private", action="store_true")
     args = p.parse_args(argv)
 
+    if not args.model_dir.is_dir():
+        raise FileNotFoundError(f"Model directory not found: {args.model_dir}")
+    missing = []
+    for part in ("encoder", "decoder", "joiner"):
+        if not list(args.model_dir.glob(f"{part}*.onnx")):
+            missing.append(f"{part}*.onnx")
+    if not (args.model_dir / "tokens.txt").is_file():
+        missing.append("tokens.txt")
+    if missing:
+        raise FileNotFoundError(
+            f"Refusing to upload incomplete model folder {args.model_dir}; missing: {', '.join(missing)}. "
+            f"Run training/export_onnx.py first (and make sure you are in /content/khmer-asr, not a nested folder)."
+        )
+
     from huggingface_hub import HfApi
 
     api = HfApi()
