@@ -10,10 +10,12 @@ on:
     paths:
       - "android/**"
       - ".github/workflows/android.yml"
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
@@ -38,8 +40,27 @@ jobs:
         working-directory: android
         run: gradle assembleDebug --no-daemon
 
+      - name: Prepare APK filename
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk khmer-asr-debug.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: khmer-asr-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Attach APK to GitHub Release
+        if: github.event_name == 'release' || (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          if [ -z "$TAG" ]; then
+            TAG=$(gh release list --repo "${{ github.repository }}" --limit 1 --json tagName --jq '.[0].tagName')
+          fi
+          if [ -n "$TAG" ]; then
+            echo "Uploading khmer-asr-debug.apk to release $TAG ..."
+            gh release upload "$TAG" khmer-asr-debug.apk --repo "${{ github.repository }}" --clobber
+          else
+            echo "No release found yet; skipping release upload."
+          fi
