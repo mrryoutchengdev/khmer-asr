@@ -10,8 +10,36 @@ import java.net.URL
 /**
  * Finds local Khmer ASR ONNX models and downloads `int8` models directly from Hugging Face Hub.
  */
-class ModelManager(context: Context) {
+class ModelManager(private val context: Context) {
     private val modelsRoot = File(context.filesDir, "models").also { it.mkdirs() }
+
+    /**
+     * Copies the ONNX model bundled inside `assets/model/` to internal storage once so the app
+     * works 100% offline immediately after installation (no download required).
+     */
+    fun ensureBundledModel(): ModelFiles? {
+        val assetFiles = try {
+            context.assets.list("model")?.toList().orEmpty()
+        } catch (_: Exception) {
+            return null
+        }
+        if ("tokens.txt" !in assetFiles || assetFiles.none { it.endsWith(".onnx") }) {
+            return null
+        }
+        val dstDir = File(modelsRoot, "bundled").also { it.mkdirs() }
+        for (name in assetFiles) {
+            if (!name.endsWith(".onnx") && name != "tokens.txt") continue
+            val dst = File(dstDir, name)
+            if (dst.isFile && dst.length() > 0L) continue
+            val part = File(dstDir, "$name.part")
+            context.assets.open("model/$name").use { inp ->
+                FileOutputStream(part).use { out -> inp.copyTo(out) }
+            }
+            if (dst.exists()) dst.delete()
+            part.renameTo(dst)
+        }
+        return resolveModelFiles("ភ្ជាប់មកជាមួយ (int8 Offline)", dstDir)
+    }
 
     fun findModel(repoOrName: String): ModelFiles? {
         val dir = modelDir(repoOrName)
@@ -128,6 +156,9 @@ class ModelManager(context: Context) {
         val conn = openWithRedirects(url, 20000, 20000)
         try {
             val code = conn.responseCode
+            if (code == 401 || code == 404) {
+                error("រកមិនឃើញម៉ូដែលនៅលើ Hugging Face (HTTP $code) — បើមិនទាន់ train/upload ទេ សូមប្រើម៉ូដែលភ្ជាប់មកជាមួយ ឬចុច «សាកល្បង kiri-asr»!")
+            }
             if (code !in 200..299) {
                 error("Hugging Face HTTP $code សម្រាប់ $url")
             }

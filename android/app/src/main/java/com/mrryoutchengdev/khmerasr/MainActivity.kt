@@ -77,7 +77,8 @@ class MainActivity : AppCompatActivity() {
 
         showPrompt(0)
         refreshClipsUi()
-        autoLoadFirstInstalledModel()
+        binding.bottomNav.selectedItemId = R.id.nav_asr
+        autoLoadInitialModel()
     }
 
     private fun setupNavigation() {
@@ -294,16 +295,22 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun autoLoadFirstInstalledModel() {
-        val installed = modelManager.listInstalled().firstOrNull() ?: return
-        binding.tvModelStatus.text = "កំពុងផ្ទុកម៉ូដែល ${installed.name} ..."
+    private fun autoLoadInitialModel() {
+        binding.tvModelStatus.text = "កំពុងរៀបចំម៉ូដែល Offline ដែលភ្ជាប់មកជាមួយ ..."
         lifecycleScope.launch {
             try {
-                val loaded = withContext(Dispatchers.IO) { ZipformerOnnxEngine(installed) }
+                val files = withContext(Dispatchers.IO) {
+                    modelManager.ensureBundledModel() ?: modelManager.listInstalled().firstOrNull()
+                }
+                if (files == null) {
+                    binding.tvModelStatus.text = "មិនទាន់ផ្ទុកម៉ូដែលទេ — សូមចុច «សាកល្បង kiri-asr»"
+                    return@launch
+                }
+                binding.tvModelStatus.text = "កំពុងផ្ទុកម៉ូដែល ${files.name} ..."
+                val loaded = withContext(Dispatchers.IO) { ZipformerOnnxEngine(files) }
                 engine?.close()
                 engine = loaded
-                binding.etRepoId.setText(installed.name)
-                binding.tvModelStatus.text = "រួចរាល់ (Offline)៖ ${installed.name}"
+                binding.tvModelStatus.text = "រួចរាល់ (Offline)៖ ${files.name}"
             } catch (e: Exception) {
                 binding.tvModelStatus.text = "ផ្ទុកម៉ូដែលបរាជ័យ៖ ${e.message}"
             }

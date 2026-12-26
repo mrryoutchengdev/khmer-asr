@@ -36,6 +36,18 @@ jobs:
         with:
           gradle-version: "8.8"
 
+      - name: Bundle offline Khmer int8 ONNX model
+        env:
+          MODEL_REPO: kiritts/kiri-asr-small
+        run: |
+          DEST="android/app/src/main/assets/model"
+          mkdir -p "$DEST"
+          for f in encoder.int8.onnx decoder.int8.onnx joiner.int8.onnx tokens.txt; do
+            echo "Downloading $MODEL_REPO/$f ..."
+            curl -fL --retry 3 -o "$DEST/$f" "https://huggingface.co/$MODEL_REPO/resolve/main/$f"
+          done
+          ls -lh "$DEST"
+
       - name: Build Debug APK
         working-directory: android
         run: gradle assembleDebug --no-daemon

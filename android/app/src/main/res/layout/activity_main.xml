@@ -291,7 +291,7 @@
                             android:inputType="textUri"
                             android:padding="10dp"
                             android:singleLine="true"
-                            android:text="mrryoutchengdev/khmer-asr-small"
+                            android:text="kiritts/kiri-asr-small"
                             android:textColor="@color/ink"
                             android:textSize="14sp" />
 
