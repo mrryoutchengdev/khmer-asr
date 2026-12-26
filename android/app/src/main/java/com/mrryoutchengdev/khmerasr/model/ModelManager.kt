@@ -102,12 +102,30 @@ class ModelManager(context: Context) {
             ?: error("ទាញយករួចរាល់ ប៉ុន្តែរកមិនឃើញឯកសារម៉ូដែលគ្រប់គ្រាន់")
     }
 
-    private fun httpGetText(url: String): String {
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 20000
-            readTimeout = 20000
-            setRequestProperty("User-Agent", "khmer-asr-android/0.1")
+    private fun openWithRedirects(initialUrl: String, connectTimeoutMs: Int, readTimeoutMs: Int): HttpURLConnection {
+        var currentUrl = initialUrl
+        repeat(6) {
+            val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                instanceFollowRedirects = false
+                connectTimeout = connectTimeoutMs
+                readTimeout = readTimeoutMs
+                setRequestProperty("User-Agent", "khmer-asr-android/0.1")
+            }
+            val code = conn.responseCode
+            if (code in listOf(301, 302, 303, 307, 308)) {
+                val loc = conn.getHeaderField("Location")
+                conn.disconnect()
+                if (loc.isNullOrBlank()) error("HTTP $code ដោយគ្មាន Location header សម្រាប់ $currentUrl")
+                currentUrl = URL(URL(currentUrl), loc).toString()
+            } else {
+                return conn
+            }
         }
+        error("មាន redirect ច្រើនពេកសម្រាប់ $initialUrl")
+    }
+
+    private fun httpGetText(url: String): String {
+        val conn = openWithRedirects(url, 20000, 20000)
         try {
             val code = conn.responseCode
             if (code !in 200..299) {
@@ -120,12 +138,7 @@ class ModelManager(context: Context) {
     }
 
     private fun downloadFile(url: String, dst: File, onPct: (Int, String, String) -> Unit) {
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-            instanceFollowRedirects = true
-            connectTimeout = 30000
-            readTimeout = 60000
-            setRequestProperty("User-Agent", "khmer-asr-android/0.1")
-        }
+        val conn = openWithRedirects(url, 30000, 60000)
         try {
             val code = conn.responseCode
             if (code !in 200..299) {
@@ -163,6 +176,6 @@ class ModelManager(context: Context) {
 
     companion object {
         const val CUSTOM_DEFAULT_REPO = "mrryoutchengdev/khmer-asr-small"
-        const val FALLBACK_TEST_REPO = "mrrtmob/kiri-asr-small"
+        const val FALLBACK_TEST_REPO = "kiritts/kiri-asr-small"
     }
 }

@@ -11,17 +11,24 @@ def generate_model_card(repo_id: str, model_dir: Path, eval_json: Path | None) -
     if (model_dir / "config.json").is_file():
         cfg = json.loads((model_dir / "config.json").read_text(encoding="utf-8"))
     eval_block = ""
+    langs = ["km"]
     if eval_json and eval_json.is_file():
         ev = json.loads(eval_json.read_text(encoding="utf-8"))
+        by_lang = ev.get("by_lang") or {}
+        if "en" in by_lang or "mixed" in by_lang:
+            langs.append("en")
+        lang_lines = "".join(f"  - **{k}:** {v}%\n" for k, v in sorted(by_lang.items()))
         eval_block = (
             f"\n## Evaluation\n\n"
             f"- **Clips:** {ev.get('clips')}\n"
             f"- **CER:** {ev.get('cer')}%\n"
             f"- **RTF:** {ev.get('rtf')}x (CPU)\n"
+            + (f"- **By language:**\n{lang_lines}" if lang_lines else "")
         )
+    lang_yaml = "\n".join(f"- {lg}" for lg in langs)
     return f"""---
 language:
-- km
+{lang_yaml}
 license: apache-2.0
 tags:
 - automatic-speech-recognition
