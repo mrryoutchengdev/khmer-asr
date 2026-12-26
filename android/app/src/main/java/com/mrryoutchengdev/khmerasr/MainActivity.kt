@@ -114,9 +114,6 @@ class MainActivity : AppCompatActivity() {
         binding.btnPresetCustom.setOnClickListener {
             binding.etRepoId.setText(ModelManager.CUSTOM_DEFAULT_REPO)
         }
-        binding.btnPresetKiri.setOnClickListener {
-            binding.etRepoId.setText(ModelManager.FALLBACK_TEST_REPO)
-        }
         binding.btnDownloadLoad.setOnClickListener {
             val repo = binding.etRepoId.text.toString().trim()
             if (repo.isEmpty()) {
@@ -303,7 +300,7 @@ class MainActivity : AppCompatActivity() {
                     modelManager.ensureBundledModel() ?: modelManager.listInstalled().firstOrNull()
                 }
                 if (files == null) {
-                    binding.tvModelStatus.text = "មិនទាន់ផ្ទុកម៉ូដែលទេ — សូមចុច «សាកល្បង kiri-asr»"
+                    binding.tvModelStatus.text = "មិនទាន់ផ្ទុកម៉ូដែលទេ — សូមចុច «ទាញយក & ផ្ទុកម៉ូដែល (int8)»"
                     return@launch
                 }
                 binding.tvModelStatus.text = "កំពុងផ្ទុកម៉ូដែល ${files.name} ..."

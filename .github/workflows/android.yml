@@ -17,6 +17,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: android-apk-release
+  cancel-in-progress: false
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest

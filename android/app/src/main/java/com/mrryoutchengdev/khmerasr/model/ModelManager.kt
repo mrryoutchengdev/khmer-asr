@@ -74,7 +74,7 @@ class ModelManager(private val context: Context) {
 
     /**
      * Downloads encoder/decoder/joiner (prefers int8 for smaller size & faster mobile CPU) + tokens.txt
-     * from a Hugging Face model repository (e.g. `mrryoutchengdev/khmer-asr-small` or `kiritts/kiri-asr-small`).
+     * from a Hugging Face model repository (e.g. `mrryoutchengdev/khmer-asr-small`).
      */
     fun downloadFromHuggingFace(
         repoId: String,
@@ -157,7 +157,7 @@ class ModelManager(private val context: Context) {
         try {
             val code = conn.responseCode
             if (code == 401 || code == 404) {
-                error("រកមិនឃើញម៉ូដែលនៅលើ Hugging Face (HTTP $code) — បើមិនទាន់ train/upload ទេ សូមប្រើម៉ូដែលភ្ជាប់មកជាមួយ ឬចុច «សាកល្បង kiri-asr»!")
+                error("រកមិនឃើញម៉ូដែលនៅលើ Hugging Face (HTTP $code) — សូមពិនិត្យ Repo ID ឬប្រើម៉ូដែល Offline ដែលភ្ជាប់មកជាមួយ។")
             }
             if (code !in 200..299) {
                 error("Hugging Face HTTP $code សម្រាប់ $url")
@@ -207,6 +207,5 @@ class ModelManager(private val context: Context) {
 
     companion object {
         const val CUSTOM_DEFAULT_REPO = "mrryoutchengdev/khmer-asr-small"
-        const val FALLBACK_TEST_REPO = "kiritts/kiri-asr-small"
     }
 }

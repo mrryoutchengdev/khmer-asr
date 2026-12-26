@@ -15,8 +15,8 @@ print(asr.transcribe("hello.wav").text)
 
 ទាញយក **All-in-One Android APK** (`khmer-asr-debug.apk`, ភ្ជាប់ម៉ូដែល `int8` Offline រួចស្រាប់ — មិនបាច់ទាញយកបន្ថែម ឬ log in GitHub ទេ)៖
 
-- **ទាញយកផ្ទាល់:** https://github.com/mrryoutchengdev/khmer-asr/releases/download/v1.0.0/khmer-asr-debug.apk
-- **ទំព័រ Releases:** https://github.com/mrryoutchengdev/khmer-asr/releases/tag/v1.0.0
+- **ទាញយកផ្ទាល់:** https://github.com/mrryoutchengdev/khmer-asr/releases/download/v1.0.1/khmer-asr-debug.apk
+- **ទំព័រ Releases:** https://github.com/mrryoutchengdev/khmer-asr/releases/tag/v1.0.1
 - មាន ៣ ផ្ទាំង៖ **តេស្ត ASR** (Offline speech-to-text), **ថតទ្រេន** (ថត 16 kHz WAV + Export ZIP), និង **Colab** (តំណភ្ជាប់ train ម៉ូដែលផ្ទាល់ខ្លួន)។
 
 ## មុខងារពិសេសៗ
