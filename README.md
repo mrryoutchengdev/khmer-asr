@@ -15,8 +15,8 @@ print(asr.transcribe("hello.wav").text)
 
 ទាញយក **All-in-One Android APK** (`khmer-asr-debug.apk`, ភ្ជាប់ម៉ូដែល `int8` Offline រួចស្រាប់ — មិនបាច់ទាញយកបន្ថែម ឬ log in GitHub ទេ)៖
 
-- **ទាញយកផ្ទាល់:** https://github.com/mrryoutchengdev/khmer-asr/releases/download/v0.1.0/khmer-asr-debug.apk
-- **ទំព័រ Releases:** https://github.com/mrryoutchengdev/khmer-asr/releases/tag/v0.1.0
+- **ទាញយកផ្ទាល់:** https://github.com/mrryoutchengdev/khmer-asr/releases/download/v0.1.1/khmer-asr-debug.apk
+- **ទំព័រ Releases:** https://github.com/mrryoutchengdev/khmer-asr/releases/tag/v0.1.1
 - មាន ៣ ផ្ទាំង៖ **តេស្ត ASR** (Offline speech-to-text), **ថតទ្រេន** (ថត 16 kHz WAV + Export ZIP), និង **Colab** (តំណភ្ជាប់ train ម៉ូដែលផ្ទាល់ខ្លួន)។
 
 ## មុខងារពិសេសៗ
@@ -185,7 +185,7 @@ Repository នេះមាន GitHub Actions workflows ក្នុង `.github/
    - **Workflow name:** `publish.yml`
    - **Environment name:** `pypi`
 2. *(ជម្រើសសម្រាប់តេស្តជាមុន)* ធ្វើដូចគ្នាលើ **test.pypi.org** ដោយដាក់ **Environment name:** `testpypi` រួចដំណើរការ workflow **Publish to PyPI** ដោយដៃ (`Run workflow` → `target: testpypi`)។
-3. បង្កើត **GitHub Release** ថ្មីជាមួយ tag ត្រូវគ្នានឹងកំណែក្នុង `pyproject.toml` និង `src/khmer_asr/__init__.py` (ឧ. `v0.1.0`) — GitHub Actions នឹងរត់ `pytest`, `python -m build`, `twine check --strict`, ហើយ publish ទៅ PyPI ដោយស្វ័យប្រវត្តិ។
+3. បង្កើត **GitHub Release** ថ្មីជាមួយ tag ត្រូវគ្នានឹងកំណែក្នុង `pyproject.toml` និង `src/khmer_asr/__init__.py` (ឧ. `v0.1.1`) — GitHub Actions នឹងរត់ `pytest`, `python -m build`, `twine check --strict`, ហើយ publish ទៅ PyPI ដោយស្វ័យប្រវត្តិ។
 
 ## ប្រភព & អាជ្ញាប័ណ្ណ
 

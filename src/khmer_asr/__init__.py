@@ -5,7 +5,7 @@ from .recognizer import (DEFAULT_REPO, KhmerASR, ModelFiles, Result, Segment, St
 from .text import cer, normalize_text
 from .words import Word
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = [
     "KhmerASR",
     "Stream",

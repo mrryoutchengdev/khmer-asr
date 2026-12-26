@@ -74,7 +74,7 @@ class ModelManager(private val context: Context) {
 
     /**
      * Downloads encoder/decoder/joiner (prefers int8 for smaller size & faster mobile CPU) + tokens.txt
-     * from a Hugging Face model repository (e.g. `mrryoutchengdev/khmer-asr-small` or `mrrtmob/kiri-asr-small`).
+     * from a Hugging Face model repository (e.g. `mrryoutchengdev/khmer-asr-small` or `kiritts/kiri-asr-small`).
      */
     fun downloadFromHuggingFace(
         repoId: String,

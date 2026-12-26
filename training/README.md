@@ -106,7 +106,7 @@ python training/upload_hf.py \
   --eval-json models/khmer-asr-small/eval.json
 ```
 
-បន្ទាប់ពី upload រួច អ្នកអាចឈប់ពឹងលើ `kiri-asr` ទាំងស្រុងដោយប្រើ៖
+បន្ទាប់ពី upload រួច អ្នកអាចប្រើម៉ូដែលផ្ទាល់ខ្លួនភ្លាមៗ (ហើយ `DEFAULT_REPO` ត្រូវបានកំណត់ទៅ `"mrryoutchengdev/khmer-asr-small"` រួចស្រាប់)៖
 
 ```python
 from khmer_asr import KhmerASR
@@ -115,4 +115,4 @@ asr = KhmerASR("mrryoutchengdev/khmer-asr-small")
 print(asr.transcribe("clip.wav").text)
 ```
 
-ឬកំណត់ `KHMER_ASR_REPO=mrryoutchengdev/khmer-asr-small` (ហើយប្តូរ `DEFAULT_REPO` ក្នុង `src/khmer_asr/recognizer.py` ទៅ `"mrryoutchengdev/khmer-asr-small"`)។
+ឬកំណត់ `KHMER_ASR_REPO=mrryoutchengdev/khmer-asr-small` បើចង់ប្ដូរទៅ repo ផ្សេង។
