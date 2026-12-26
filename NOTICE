@@ -6,8 +6,8 @@ and Kiri ASR (https://github.com/mrrtmob/kiri-asr),
 licensed under the Apache License, Version 2.0.
 
 By default, Khmer ASR downloads and runs the community model
-`mrrtmob/kiri-asr-small` from the Hugging Face Hub
-(https://huggingface.co/mrrtmob/kiri-asr-small). Model weights are governed
+`kiritts/kiri-asr-small` from the Hugging Face Hub
+(https://huggingface.co/kiritts/kiri-asr-small). Model weights are governed
 by the terms stated in that model's card on Hugging Face.
 
 Changes made in Khmer ASR:

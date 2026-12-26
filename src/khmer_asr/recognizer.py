@@ -69,7 +69,7 @@ class Result:
         return self.elapsed / self.duration if self.duration > 0 else float("nan")
 
 
-DEFAULT_REPO = "mrrtmob/kiri-asr-small"     # default Khmer streaming model on the Hugging Face Hub
+DEFAULT_REPO = "kiritts/kiri-asr-small"     # default Khmer streaming model on the Hugging Face Hub
 
 
 def default_repo() -> str:
@@ -276,7 +276,7 @@ class KhmerASR:
                  model_dir: Optional[PathLike] = None,
                  word_segmenter: Union[None, bool, Callable[[str], Iterable[str]]] = None):
         """
-        model            optional. Left out: the default model (`mrrtmob/kiri-asr-small`) is
+        model            optional. Left out: the default model (`kiritts/kiri-asr-small`) is
                          downloaded from the Hugging Face Hub (once, then cached). Or a local folder
                          with encoder/decoder/joiner ``.onnx`` files and ``tokens.txt``, or a Hub
                          repo id such as ``"user/repo"``.

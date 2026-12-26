@@ -269,10 +269,12 @@ def main(argv=None) -> int:
             if step % args.grad_accum == 0 or step == len(train_loader):
                 scaler.unscale_(optimizer)
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
+                prev_scale = scaler.get_scale()
                 scaler.step(optimizer)
                 scaler.update()
                 optimizer.zero_grad(set_to_none=True)
-                scheduler.step()
+                if scaler.get_scale() >= prev_scale:
+                    scheduler.step()
 
             running_loss += float(loss.item()) * max(1, args.grad_accum)
             n_batches += 1
