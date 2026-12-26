@@ -362,6 +362,8 @@ def rnnt_loss(
                 blank=blank,
                 reduction="mean",
             )
+    except torch.OutOfMemoryError:
+        raise
     except Exception as exc:
         fallback_err = exc
 

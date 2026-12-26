@@ -264,7 +264,7 @@ def main(argv=None) -> int:
             with torch.amp.autocast("cuda", enabled=use_amp):
                 logits = model(feats, y_in)
             with torch.amp.autocast("cuda", enabled=False):
-                loss = rnnt_loss(logits.float(), targets, feat_lens, target_lens, blank=BLANK) / max(1, args.grad_accum)
+                loss = rnnt_loss(logits, targets, feat_lens, target_lens, blank=BLANK) / max(1, args.grad_accum)
 
             scaler.scale(loss).backward()
             if step % args.grad_accum == 0 or step == len(train_loader):
