@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Khmer ASR</string>
+    <string name="tab_record">ថតទ្រេន</string>
+    <string name="tab_asr">តេស្ត ASR</string>
+    <string name="tab_colab">Colab</string>
+</resources>

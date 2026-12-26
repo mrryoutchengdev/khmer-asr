@@ -24,7 +24,7 @@ htmlcov/
 *.pt
 *.npz
 models/
-data/
+/data/
 exp/
 
 # Audio used for local testing
@@ -38,3 +38,11 @@ exp/
 .DS_Store
 .idea/
 .vscode/
+
+# Android build outputs
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+

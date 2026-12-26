@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_record"
+        android:icon="@android:drawable/ic_btn_speak_now"
+        android:title="@string/tab_record" />
+    <item
+        android:id="@+id/nav_asr"
+        android:icon="@android:drawable/ic_menu_edit"
+        android:title="@string/tab_asr" />
+    <item
+        android:id="@+id/nav_colab"
+        android:icon="@android:drawable/ic_menu_upload"
+        android:title="@string/tab_colab" />
+</menu>
