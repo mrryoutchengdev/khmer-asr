@@ -64,35 +64,44 @@ base_model: {source_repo}
 
 # {target_repo}
 
-Streaming **Khmer & English** speech recognition model (24M parameters, ONNX `fp32` + `int8`) packaged for **[khmer-asr](https://github.com/mrryoutchengdev/khmer-asr)**.
-
-> **Attribution:** This repository is an Apache-2.0 mirror of [`{source_repo}`](https://huggingface.co/{source_repo}) from the Kiri ASR project ([`mrrtmob/kiri-asr`](https://github.com/mrrtmob/kiri-asr)). All credit for the original training and weights belongs to the upstream authors. Model weights remain licensed under Apache-2.0.
+Streaming **Khmer & English** speech recognition model (24M parameters, ONNX `fp32` + `int8`) packaged for **[khmer-asr v1.0.0](https://github.com/mrryoutchengdev/khmer-asr/releases/tag/v1.0.0)**.
 
 ## របៀបប្រើជាមួយ `khmer-asr` (Python)
 
 ```bash
-pip install git+https://github.com/mrryoutchengdev/khmer-asr.git
+pip install khmer-asr
 ```
 
 ```python
 from khmer_asr import KhmerASR
 
-asr = KhmerASR("{target_repo}")
+asr = KhmerASR()  # uses {target_repo} by default
 print(asr.transcribe("clip.wav").text)
 ```
 
 ## ប្រើជាមួយ Web UI
 
 ```bash
-pip install "khmer-asr[ui] @ git+https://github.com/mrryoutchengdev/khmer-asr.git"
-khmer-asr ui --hub {target_repo}
+pip install 'khmer-asr[ui]'
+khmer-asr ui
 ```
+
+## កម្មវិធី Android APK (Offline)
+
+ទាញយក All-in-One Android APK (`v1.0.0`, ភ្ជាប់ម៉ូដែល `int8` Offline រួចស្រាប់)៖
+
+- https://github.com/mrryoutchengdev/khmer-asr/releases/download/v1.0.0/khmer-asr-debug.apk
 
 ## Files
 
 - `encoder.int8.onnx`, `decoder.int8.onnx`, `joiner.int8.onnx` — quantized `int8` models (fast, compact ~26 MB total; used by Android APK and CPU)
 - `encoder.onnx`, `decoder.onnx`, `joiner.onnx` — full precision `fp32` models
 - `tokens.txt`, `bpe.model`, `config.json` — vocabulary and model configuration
+
+## License & Attribution
+
+- **License:** Apache License 2.0
+- **Attribution:** This repository is an Apache-2.0 mirror of [`{source_repo}`](https://huggingface.co/{source_repo}) from the Kiri ASR project ([`mrrtmob/kiri-asr`](https://github.com/mrrtmob/kiri-asr)). All credit for the original training and weights belongs to the upstream authors. Model weights remain licensed under Apache-2.0.
 """
 
 
