@@ -11,8 +11,8 @@ android {
         applicationId = "com.mrryoutchengdev.khmerasr"
         minSdk = 24
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.1.1"
+        versionCode = 5
+        versionName = "0.1.2"
 
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")

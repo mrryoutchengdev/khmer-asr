@@ -2,7 +2,7 @@
 
 **កម្មវិធីបំប្លែងសំឡេងភាសាខ្មែរទៅជាអត្ថបទដោយផ្ទាល់ (Real-time) ដំណើរការលើ CPU និងអាចប្រើ Offline បាន។**
 
-Khmer ASR ផ្តល់ជូននូវ Python library, CLI (`khmer-asr`), និង Web UI ភាសាខ្មែរសុទ្ធ សម្រាប់ការស្គាល់សំឡេងភាសាខ្មែរដោយស្វ័យប្រវត្តិ (ASR / Speech-to-Text)។ តាមលំនាំដើម វាប្រើម៉ូដែល [`mrryoutchengdev/khmer-asr-small`](https://huggingface.co/mrryoutchengdev/khmer-asr-small) ពី Hugging Face ដែលកែសម្រួលពី [`mrryoutchengdev/cam-asr`](https://github.com/mrryoutchengdev/cam-asr) និង [`mrrtmob/kiri-asr`](https://github.com/mrrtmob/kiri-asr) ក្រោមអាជ្ញាប័ណ្ណ Apache-2.0។
+Khmer ASR ផ្តល់ជូននូវ Python library, CLI (`khmer-asr`), និង Web UI ភាសាខ្មែរសុទ្ធ សម្រាប់ការស្គាល់សំឡេងភាសាខ្មែរដោយស្វ័យប្រវត្តិ (ASR / Speech-to-Text)។ តាមលំនាំដើម វាប្រើម៉ូដែល [`mrryoutchengdev/khmer-asr-small`](https://huggingface.co/mrryoutchengdev/khmer-asr-small) ពី Hugging Face ក្រោមអាជ្ញាប័ណ្ណ Apache-2.0។
 
 ```python
 from khmer_asr import KhmerASR
@@ -15,8 +15,8 @@ print(asr.transcribe("hello.wav").text)
 
 ទាញយក **All-in-One Android APK** (`khmer-asr-debug.apk`, ភ្ជាប់ម៉ូដែល `int8` Offline រួចស្រាប់ — មិនបាច់ទាញយកបន្ថែម ឬ log in GitHub ទេ)៖
 
-- **ទាញយកផ្ទាល់:** https://github.com/mrryoutchengdev/khmer-asr/releases/download/v0.1.1/khmer-asr-debug.apk
-- **ទំព័រ Releases:** https://github.com/mrryoutchengdev/khmer-asr/releases/tag/v0.1.1
+- **ទាញយកផ្ទាល់:** https://github.com/mrryoutchengdev/khmer-asr/releases/download/v0.1.2/khmer-asr-debug.apk
+- **ទំព័រ Releases:** https://github.com/mrryoutchengdev/khmer-asr/releases/tag/v0.1.2
 - មាន ៣ ផ្ទាំង៖ **តេស្ត ASR** (Offline speech-to-text), **ថតទ្រេន** (ថត 16 kHz WAV + Export ZIP), និង **Colab** (តំណភ្ជាប់ train ម៉ូដែលផ្ទាល់ខ្លួន)។
 
 ## មុខងារពិសេសៗ
@@ -33,13 +33,13 @@ print(asr.transcribe("hello.wav").text)
 ត្រូវការ Python 3.9 ឬថ្មីជាងនេះ។
 
 ```bash
-pip install .
+pip install khmer-asr
 ```
 
 ដំឡើងបន្ថែមសម្រាប់ Web UI (`fastapi` + `uvicorn`):
 
 ```bash
-pip install '.[ui]'
+pip install 'khmer-asr[ui]'
 ```
 
 សម្រាប់ការអភិវឌ្ឍ និងធ្វើតេស្ត:
@@ -185,10 +185,9 @@ Repository នេះមាន GitHub Actions workflows ក្នុង `.github/
    - **Workflow name:** `publish.yml`
    - **Environment name:** `pypi`
 2. *(ជម្រើសសម្រាប់តេស្តជាមុន)* ធ្វើដូចគ្នាលើ **test.pypi.org** ដោយដាក់ **Environment name:** `testpypi` រួចដំណើរការ workflow **Publish to PyPI** ដោយដៃ (`Run workflow` → `target: testpypi`)។
-3. បង្កើត **GitHub Release** ថ្មីជាមួយ tag ត្រូវគ្នានឹងកំណែក្នុង `pyproject.toml` និង `src/khmer_asr/__init__.py` (ឧ. `v0.1.1`) — GitHub Actions នឹងរត់ `pytest`, `python -m build`, `twine check --strict`, ហើយ publish ទៅ PyPI ដោយស្វ័យប្រវត្តិ។
+3. បង្កើត **GitHub Release** ថ្មីជាមួយ tag ត្រូវគ្នានឹងកំណែក្នុង `pyproject.toml` និង `src/khmer_asr/__init__.py` (ឧ. `v0.1.2`) — GitHub Actions នឹងរត់ `pytest`, `python -m build`, `twine check --strict`, ហើយ publish ទៅ PyPI ដោយស្វ័យប្រវត្តិ។
 
-## ប្រភព & អាជ្ញាប័ណ្ណ
+## អាជ្ញាប័ណ្ណ
 
-- អាជ្ញាប័ណ្ណ: **Apache License 2.0** — មើល [LICENSE](LICENSE) និង [NOTICE](NOTICE)។
-- កែសម្រួលពី: [mrryoutchengdev/cam-asr](https://github.com/mrryoutchengdev/cam-asr) និង [mrrtmob/kiri-asr](https://github.com/mrrtmob/kiri-asr)។
-- ម៉ូដែលលំនាំដើម: [mrryoutchengdev/khmer-asr-small](https://huggingface.co/mrryoutchengdev/khmer-asr-small) លើ Hugging Face។
+- **អាជ្ញាប័ណ្ណ:** **Apache License 2.0** — សូមមើល [LICENSE](LICENSE) និង [NOTICE](NOTICE) សម្រាប់ព័ត៌មានលម្អិត និងសេចក្ដីជូនដំណឹងអាជ្ញាប័ណ្ណ។
+- **ម៉ូដែលលំនាំដើម:** [mrryoutchengdev/khmer-asr-small](https://huggingface.co/mrryoutchengdev/khmer-asr-small) លើ Hugging Face។
