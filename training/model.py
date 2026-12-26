@@ -330,6 +330,9 @@ class KhmerZipformerTransducer(nn.Module):
         return sum(p.numel() for p in self.parameters())
 
 
+_RNNT_FALLBACK_WARNED = False
+
+
 def rnnt_loss(
     logits: torch.Tensor,
     targets: torch.Tensor,
@@ -338,18 +341,33 @@ def rnnt_loss(
     blank: int = 0,
 ) -> torch.Tensor:
     """Compute RNN-T loss using torchaudio if available, else a pure-PyTorch log-space forward pass."""
+    global _RNNT_FALLBACK_WARNED
+    fallback_err: Exception | None = None
     try:
         import torchaudio
-        return torchaudio.functional.rnnt_loss(
-            logits=logits,
-            targets=targets.int(),
-            logit_lengths=logit_lengths.int(),
-            target_lengths=target_lengths.int(),
-            blank=blank,
-            reduction="mean",
+        with torch.amp.autocast(device_type=logits.device.type, enabled=False):
+            logits_f32 = logits.float().contiguous()
+            targets_i32 = targets.int().contiguous()
+            t_lens = logit_lengths.int().clamp(min=1, max=logits_f32.size(1)).contiguous()
+            u_lens = target_lengths.int().clamp(min=0, max=targets_i32.size(1)).contiguous()
+            return torchaudio.functional.rnnt_loss(
+                logits=logits_f32,
+                targets=targets_i32,
+                logit_lengths=t_lens,
+                target_lengths=u_lens,
+                blank=blank,
+                reduction="mean",
+            )
+    except Exception as exc:
+        fallback_err = exc
+
+    if not _RNNT_FALLBACK_WARNED and logits.is_cuda:
+        _RNNT_FALLBACK_WARNED = True
+        print(
+            f"[warn] torchaudio.functional.rnnt_loss failed ({type(fallback_err).__name__}: {fallback_err}); "
+            "falling back to slow pure-PyTorch RNN-T loss! Install matching torchaudio for fast GPU training.",
+            flush=True,
         )
-    except Exception:
-        pass
 
     # Pure-PyTorch fallback (ideal for CPU smoke tests / environments without torchaudio)
     log_probs = F.log_softmax(logits.float(), dim=-1)

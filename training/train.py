@@ -263,7 +263,8 @@ def main(argv=None) -> int:
 
             with torch.amp.autocast("cuda", enabled=use_amp):
                 logits = model(feats, y_in)
-                loss = rnnt_loss(logits, targets, feat_lens, target_lens, blank=BLANK) / max(1, args.grad_accum)
+            with torch.amp.autocast("cuda", enabled=False):
+                loss = rnnt_loss(logits.float(), targets, feat_lens, target_lens, blank=BLANK) / max(1, args.grad_accum)
 
             scaler.scale(loss).backward()
             if step % args.grad_accum == 0 or step == len(train_loader):
@@ -276,8 +277,15 @@ def main(argv=None) -> int:
                 if scaler.get_scale() >= prev_scale:
                     scheduler.step()
 
-            running_loss += float(loss.item()) * max(1, args.grad_accum)
+            step_loss = float(loss.item()) * max(1, args.grad_accum)
+            running_loss += step_loss
             n_batches += 1
+            if step == 1 or step % 50 == 0 or step == len(train_loader):
+                print(
+                    f"[epoch {epoch:03d}/{args.epochs}] step {step}/{len(train_loader)}  "
+                    f"loss={step_loss:.4f}  avg={running_loss / n_batches:.4f}",
+                    flush=True,
+                )
 
         avg_loss = running_loss / max(1, n_batches)
         elapsed = time.perf_counter() - t0
