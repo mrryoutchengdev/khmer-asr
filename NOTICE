@@ -5,10 +5,10 @@ This project is adapted from Cam ASR (https://github.com/mrryoutchengdev/cam-asr
 and Kiri ASR (https://github.com/mrrtmob/kiri-asr),
 licensed under the Apache License, Version 2.0.
 
-By default, Khmer ASR downloads and runs the community model
-`kiritts/kiri-asr-small` from the Hugging Face Hub
-(https://huggingface.co/kiritts/kiri-asr-small). Model weights are governed
-by the terms stated in that model's card on Hugging Face.
+By default, Khmer ASR downloads and runs `mrryoutchengdev/khmer-asr-small`
+(https://huggingface.co/mrryoutchengdev/khmer-asr-small), an Apache-2.0 mirror
+of `kiritts/kiri-asr-small` (https://huggingface.co/kiritts/kiri-asr-small).
+Model weights are governed by the Apache-2.0 license and model card terms.
 
 Changes made in Khmer ASR:
 - Cloned from `mrryoutchengdev/cam-asr` and rebranded package, CLI, environment variables, and web UI to `khmer-asr` / `KhmerASR`.

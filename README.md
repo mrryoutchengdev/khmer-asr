@@ -2,7 +2,7 @@
 
 **កម្មវិធីបំប្លែងសំឡេងភាសាខ្មែរទៅជាអត្ថបទដោយផ្ទាល់ (Real-time) ដំណើរការលើ CPU និងអាចប្រើ Offline បាន។**
 
-Khmer ASR ផ្តល់ជូននូវ Python library, CLI (`khmer-asr`), និង Web UI ភាសាខ្មែរសុទ្ធ សម្រាប់ការស្គាល់សំឡេងភាសាខ្មែរដោយស្វ័យប្រវត្តិ (ASR / Speech-to-Text)។ តាមលំនាំដើម វាប្រើម៉ូដែល [`kiritts/kiri-asr-small`](https://huggingface.co/kiritts/kiri-asr-small) ពី Hugging Face ដែលកែសម្រួលពី [`mrryoutchengdev/cam-asr`](https://github.com/mrryoutchengdev/cam-asr) និង [`mrrtmob/kiri-asr`](https://github.com/mrrtmob/kiri-asr) ក្រោមអាជ្ញាប័ណ្ណ Apache-2.0។
+Khmer ASR ផ្តល់ជូននូវ Python library, CLI (`khmer-asr`), និង Web UI ភាសាខ្មែរសុទ្ធ សម្រាប់ការស្គាល់សំឡេងភាសាខ្មែរដោយស្វ័យប្រវត្តិ (ASR / Speech-to-Text)។ តាមលំនាំដើម វាប្រើម៉ូដែល [`mrryoutchengdev/khmer-asr-small`](https://huggingface.co/mrryoutchengdev/khmer-asr-small) ពី Hugging Face ដែលកែសម្រួលពី [`mrryoutchengdev/cam-asr`](https://github.com/mrryoutchengdev/cam-asr) និង [`mrrtmob/kiri-asr`](https://github.com/mrrtmob/kiri-asr) ក្រោមអាជ្ញាប័ណ្ណ Apache-2.0។
 
 ```python
 from khmer_asr import KhmerASR
@@ -55,7 +55,7 @@ pip install -e '.[dev,ui]'
 ```python
 from khmer_asr import KhmerASR
 
-asr = KhmerASR()                          # ទាញយក kiritts/kiri-asr-small ម្តង ហើយរក្សាទុកក្នុងម៉ាស៊ីន
+asr = KhmerASR()                          # ទាញយក mrryoutchengdev/khmer-asr-small ម្តង ហើយរក្សាទុកក្នុងម៉ាស៊ីន
 
 result = asr.transcribe("meeting.wav")    # គាំទ្រ wav, flac, ogg ឬ mp3 គ្រប់ sample rate
 print(result.text)
@@ -134,7 +134,7 @@ khmer-asr ui
 
 ## ការកំណត់ម៉ូដែល
 
-តាមលំនាំដើម Khmer ASR ទាញយក [`kiritts/kiri-asr-small`](https://huggingface.co/kiritts/kiri-asr-small) ពី Hugging Face។ អាចប្តូរបានដោយ:
+តាមលំនាំដើម Khmer ASR ទាញយក [`mrryoutchengdev/khmer-asr-small`](https://huggingface.co/mrryoutchengdev/khmer-asr-small) ពី Hugging Face។ អាចប្តូរបានដោយ:
 
 - `KhmerASR("path/to/model")` — ថតឯកសារក្នុងម៉ាស៊ីនដែលមាន `encoder.onnx`, `decoder.onnx`, `joiner.onnx`, `tokens.txt` (និង `bpe.model`)
 - `KhmerASR("user/repo")` — Hugging Face Hub repository ផ្សេង
@@ -191,4 +191,4 @@ Repository នេះមាន GitHub Actions workflows ក្នុង `.github/
 
 - អាជ្ញាប័ណ្ណ: **Apache License 2.0** — មើល [LICENSE](LICENSE) និង [NOTICE](NOTICE)។
 - កែសម្រួលពី: [mrryoutchengdev/cam-asr](https://github.com/mrryoutchengdev/cam-asr) និង [mrrtmob/kiri-asr](https://github.com/mrrtmob/kiri-asr)។
-- ម៉ូដែលលំនាំដើម: [kiritts/kiri-asr-small](https://huggingface.co/kiritts/kiri-asr-small) លើ Hugging Face។
+- ម៉ូដែលលំនាំដើម: [mrryoutchengdev/khmer-asr-small](https://huggingface.co/mrryoutchengdev/khmer-asr-small) លើ Hugging Face។

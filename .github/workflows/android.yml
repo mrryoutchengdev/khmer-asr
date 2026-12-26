@@ -38,7 +38,7 @@ jobs:
 
       - name: Bundle offline Khmer int8 ONNX model
         env:
-          MODEL_REPO: kiritts/kiri-asr-small
+          MODEL_REPO: mrryoutchengdev/khmer-asr-small
         run: |
           DEST="android/app/src/main/assets/model"
           mkdir -p "$DEST"

@@ -14,7 +14,7 @@ def main(argv=None) -> int:
     t = sub.add_parser("transcribe", help="បំប្លែងឯកសារសំឡេងទៅជាអត្ថបទ")
     t.add_argument("files", nargs="+", help="ឯកសារសំឡេង (wav, flac, ogg, mp3)")
     src = t.add_mutually_exclusive_group()
-    src.add_argument("--model", help="ថតឯកសារម៉ូដែលក្នុងម៉ាស៊ីន; លំនាំដើម: kiritts/kiri-asr-small ពី Hugging Face Hub")
+    src.add_argument("--model", help="ថតឯកសារម៉ូដែលក្នុងម៉ាស៊ីន; លំនាំដើម: mrryoutchengdev/khmer-asr-small ពី Hugging Face Hub")
     src.add_argument("--hub", help="Hugging Face repo id ផ្សេងសម្រាប់ទាញយកម៉ូដែល")
     t.add_argument("--precision", choices=["fp32", "int8"], default="fp32",
                    help="fp32 (លំនាំដើម) ឬ int8 (តូចជាង និងលឿនជាង)")
@@ -34,7 +34,7 @@ def main(argv=None) -> int:
     t.add_argument("--json", action="store_true", help="បញ្ចេញលទ្ធផលជា JSON មួយ object ក្នុងមួយឯកសារ")
     u = sub.add_parser("ui", help="បើកទំព័រ Web UI សម្រាប់សាកល្បងឯកសារ និងមីក្រូហ្វូន")
     usrc = u.add_mutually_exclusive_group()
-    usrc.add_argument("--model", help="ថតឯកសារម៉ូដែលក្នុងម៉ាស៊ីន; លំនាំដើម: kiritts/kiri-asr-small ពី Hugging Face Hub")
+    usrc.add_argument("--model", help="ថតឯកសារម៉ូដែលក្នុងម៉ាស៊ីន; លំនាំដើម: mrryoutchengdev/khmer-asr-small ពី Hugging Face Hub")
     usrc.add_argument("--hub", help="Hugging Face repo id ផ្សេងសម្រាប់ទាញយកម៉ូដែល")
     u.add_argument("--precision", choices=["fp32", "int8"], default="fp32",
                    help="fp32 (លំនាំដើម) ឬ int8 (តូចជាង និងលឿនជាង)")
